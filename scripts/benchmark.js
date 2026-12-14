@@ -2,6 +2,7 @@
 
 const { performance } = require('node:perf_hooks');
 const { tokenize, parse } = require('../src/language');
+const { diagnoseSource } = require('../src/diagnostics');
 
 function buildSampleSource(blockCount) {
   const chunks = [
@@ -49,12 +50,14 @@ function runBenchmarkCase(label, blockCount, iterations = 15) {
   // Warmup
   const warmLex = tokenize(source);
   parse(warmLex.tokens, warmLex.diagnostics);
+  diagnoseSource(source);
 
   const lexTimes = [];
   const parseTimes = [];
-  const totalTimes = [];
+  const diagTimes = [];
   let tokenCount = 0;
   let nodeCount = 0;
+  let diagnosticCount = 0;
 
   if (typeof global.gc === 'function') {
     global.gc();
@@ -67,15 +70,23 @@ function runBenchmarkCase(label, blockCount, iterations = 15) {
     const t1 = performance.now();
     const ast = parse(lexRes.tokens, lexRes.diagnostics);
     const t2 = performance.now();
+    const diagRes = diagnoseSource(source);
+    const t3 = performance.now();
 
     lexTimes.push(t1 - t0);
     parseTimes.push(t2 - t1);
-    totalTimes.push(t2 - t0);
+    diagTimes.push(t3 - t2);
     tokenCount = ast.stats.tokenCount;
     nodeCount = ast.stats.nodeCount;
+    diagnosticCount = diagRes.stats.diagnosticCount;
   }
 
   const heapAfter = process.memoryUsage().heapUsed;
+
+  const lexMedian = median(lexTimes);
+  const parseMedian = median(parseTimes);
+  const diagTotalMedian = median(diagTimes);
+  const ruleEvalMedian = Math.max(0, diagTotalMedian - (lexMedian + parseMedian));
 
   return {
     label,
@@ -83,9 +94,11 @@ function runBenchmarkCase(label, blockCount, iterations = 15) {
     bytes: byteLength,
     tokenCount,
     nodeCount,
-    lexMedianMs: Number(median(lexTimes).toFixed(3)),
-    parseMedianMs: Number(median(parseTimes).toFixed(3)),
-    totalMedianMs: Number(median(totalTimes).toFixed(3)),
+    diagnosticCount,
+    lexMedianMs: Number(lexMedian.toFixed(3)),
+    parseMedianMs: Number(parseMedian.toFixed(3)),
+    ruleEvalMedianMs: Number(ruleEvalMedian.toFixed(3)),
+    diagTotalMedianMs: Number(diagTotalMedian.toFixed(3)),
     heapDeltaKB: Number(((heapAfter - heapBefore) / 1024).toFixed(1))
   };
 }

@@ -27,13 +27,20 @@ Investigation of the workspace ecosystem revealed an existing sibling extension,
 ```text
 src/
 ├── extension.js            # VS Code lifecycle (activate / deactivate) and command wiring
+├── diagnosticProvider.js   # VS Code DiagnosticCollection & debounced document listeners
 ├── core/
 │   └── extensionInfo.js    # Pure-JS metadata & status formatting (zero vscode imports)
-└── language/
-    ├── index.js            # Public language API (tokenize, parse, analyzeSource)
-    ├── tokens.js           # Nirqoba 0.996-prerelease token & keyword tables
-    ├── tokenizer.js        # Deterministic single-pass lexer with exact offsets & diagnostics
-    └── parser.js           # Structural parser with scope tracking & error recovery
+├── language/
+│   ├── index.js            # Public language API (tokenize, parse, analyzeSource)
+│   ├── tokens.js           # Nirqoba 0.996-prerelease token & keyword tables
+│   ├── tokenizer.js        # Deterministic single-pass lexer with exact offsets & diagnostics
+│   └── parser.js           # Structural parser with scope tracking & error recovery
+└── diagnostics/
+    ├── index.js            # Pure-JS diagnostics pipeline (diagnoseSource)
+    ├── severity.js         # Internal severity levels (error, warning, information, hint)
+    ├── ruleRegistry.js     # Authoritative rule metadata, rationale, and suggestions
+    ├── diagnostic.js       # Diagnostic builder, rule-config resolution, deduplication
+    └── rules.js            # Verified convention & Nirqoba-specific rule evaluators
 ```
 
 ### Core Rule: Editor vs. Analysis Separation

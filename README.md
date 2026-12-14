@@ -8,11 +8,12 @@ Offline developer assistant for the **Nirqoba** programming language (`.nrqba`) 
 
 Nirqoba Dev Assist (NDA) is a lightweight, fully offline VS Code extension designed to grow into a modular language-analysis assistant (syntax diagnostics, convention checks, HMMM/CDMM-aware analysis, performance recommendations, quick fixes, and hover explanations) while sharing a reusable analysis core with the future Nirqoba Code Assistant (NCA) CLI.
 
-Currently at **Milestone 1 (Project Foundation & Stack Validation)**:
+Currently at **Milestone 3 (Diagnostics Engine & VS Code Diagnostic Provider)**:
 
 - Registers the `nirqoba` language ID and `.nrqba` file extension.
-- Activates cleanly when opening a `.nrqba` file or invoking the status command.
-- Provides a minimal activation confirmation and test command (`Nirqoba Dev Assist: Check Extension Status`).
+- Activates cleanly when opening a `.nrqba` file or invoking `Nirqoba Dev Assist: Check Extension Status`.
+- Provides a zero-dependency Nirqoba `0.996-prerelease` tokenizer, structural parser, and pure-JS diagnostics engine (`src/language/`, `src/diagnostics/`).
+- Reports live VS Code diagnostics (errors, warnings, information) for lexical errors, syntax violations, reserved `trait` / unsupported `try-catch`, deprecated numeric aliases (`i32`/`f64`/etc.), and `register` misuse, with debounced updates and automatic clearing on document close.
 - Deactivates cleanly with proper VS Code disposable management.
 
 ## Fully Offline
