@@ -10,6 +10,16 @@ const {
   evaluateRegisterMisuse,
   evaluateEmptyFile
 } = require('./rules');
+const {
+  validateEdits,
+  applyEdits,
+  getFixesForDiagnostic,
+  getFixAllAction
+} = require('./fixes');
+const {
+  formatHoverForDiagnostic,
+  getHoversAtPosition
+} = require('./hover');
 
 /**
  * Pure-JS diagnostics pipeline for Nirqoba 0.996-prerelease.
@@ -58,5 +68,11 @@ module.exports = {
   Severity,
   RULE_REGISTRY,
   getRuleMetadata,
-  diagnoseSource
+  diagnoseSource,
+  validateEdits,
+  applyEdits,
+  getFixesForDiagnostic,
+  getFixAllAction,
+  formatHoverForDiagnostic,
+  getHoversAtPosition
 };

@@ -88,6 +88,7 @@ const RULE_REGISTRY = Object.freeze({
     title: 'Reserved `trait` keyword',
     description: '`trait` is reserved for post-1.0 in Nirqoba 0.996-prerelease.',
     rationale: 'Using `trait` fails compilation with NRQ3036; behavioral contracts use `interface` + `impl`.',
+    example: 'interface Drawable { void function draw(); }\nimpl Drawable for Widget { public void function draw() { } }',
     suggestion: 'Replace `trait` with `interface` and implement it via `impl Interface for Type`.'
   },
   NDA_PARSE_UNSUPPORTED_CONSTRUCT: {
@@ -98,6 +99,7 @@ const RULE_REGISTRY = Object.freeze({
     title: 'Unsupported `try`/`catch` construct',
     description: 'Nirqoba does not support exception-based `try`/`catch` control flow.',
     rationale: 'Errors are explicit values handled via `Result<T, E>`, `Option<T>`, `?`, or `attempt ... fetch_error`.',
+    example: 'let int v = attempt check_value(n) fetch_error {\n    error_type Empty: fallback 0;\n};',
     suggestion: 'Use `Result<T, E>` with `switch`/`match` or `attempt ... fetch_error`.'
   },
   NDA_PARSE_INVALID_FUNCTION_SYNTAX: {
@@ -108,6 +110,7 @@ const RULE_REGISTRY = Object.freeze({
     title: 'Invalid top-level function syntax',
     description: 'Top-level functions must place the return type before `function`, not `fn`.',
     rationale: 'Nirqoba uses `ReturnType function name(...)` at top level (`fn` is only for closure/function types).',
+    example: 'int function add(int a, int b) { return a + b; }',
     suggestion: 'Rewrite as `int function name(...)`.'
   },
   NDA_PARSE_INVALID_VAR_SYNTAX: {
@@ -118,6 +121,7 @@ const RULE_REGISTRY = Object.freeze({
     title: 'Invalid variable declaration syntax',
     description: 'Variable type must precede the variable name, not follow a colon (`let x: int`).',
     rationale: 'Nirqoba requires `let <Type> <name> = <expr>;` or inferred `let <name> = <expr>;`.',
+    example: 'let int x = 5;',
     suggestion: 'Move the type before the variable name and remove `:`.'
   },
   NDA_PARSE_MISSING_PARENS: {
@@ -128,6 +132,7 @@ const RULE_REGISTRY = Object.freeze({
     title: 'Missing required parentheses',
     description: 'Parentheses are mandatory around conditions in `if`, `while`, `for`, and `switch`.',
     rationale: 'Nirqoba requires `if (cond) { ... }`, `while (cond) { ... }`, `switch (val) { ... }`.',
+    example: 'if (x > 0) { print(x); }',
     suggestion: 'Wrap the condition or discriminant in `(...)`.'
   },
   NDA_PARSE_UNCLOSED_DELIMITER: {
@@ -160,6 +165,7 @@ const RULE_REGISTRY = Object.freeze({
     title: 'Deprecated numeric type alias',
     description: 'Legacy short numeric aliases (`i8`..`i64`, `u8`..`u64`, `f32`, `f64`) are deprecated.',
     rationale: 'Nirqoba 0.963+ standardizes on canonical names (`int8`..`int64`, `uint8`..`uint64`, `float`, `double`).',
+    example: 'let int32 count = 42 as int32;',
     suggestion: 'Replace with the canonical Nirqoba type name.'
   },
   NDA_CONV_REGISTER_ORDER: {
@@ -170,6 +176,7 @@ const RULE_REGISTRY = Object.freeze({
     title: 'Invalid `register` modifier placement',
     description: '`register` must appear before `let` or `var`, never after.',
     rationale: 'Nirqoba requires `register let x = ...;` or `register var x = ...;` (never `var register`).',
+    example: 'register var int i = 0;',
     suggestion: 'Move `register` before `let`/`var`.'
   },
   NDA_CONV_REGISTER_ADDRESS_OF: {
@@ -180,6 +187,7 @@ const RULE_REGISTRY = Object.freeze({
     title: 'Address-of (`&`) on `register` binding',
     description: 'Taking the address of a `register`-qualified binding with `&` is forbidden.',
     rationale: '`register` bindings lower to pure SSA registers and cannot have their address taken.',
+    example: 'var int x = 10;\nvar ptr int p = &x;',
     suggestion: 'Remove `register` if you need a pointer to this variable.'
   },
   NDA_DIAG_EMPTY_FILE: {
