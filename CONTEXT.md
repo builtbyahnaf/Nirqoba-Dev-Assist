@@ -25,11 +25,11 @@ The architecture is designed to accommodate future milestones without structural
 - Quick fixes, code actions, and hover explanations in the VS Code adapter layer.
 - Shared pure-JS analysis core (`src/core/`) consumable by both NDA and the future NCA CLI.
 
-## Milestone 1 Scope (Current)
+## Current Scope (Milestone 5)
 
-- Project foundation, stack validation, documentation, and minimal end-to-end VS Code verification.
-- Registers `.nrqba` (`nirqoba` language ID), activates cleanly, confirms activation, exposes one minimal test command (`nirqobaDevAssist.status`), and deactivates cleanly.
-- Complete syntax analysis, convention detection, diagnostics, and optimization systems are intentionally deferred to subsequent milestones.
+- Pure-JS language processing (`src/language/`), semantic analysis (`src/semantic/`), and diagnostics/fixes/hover (`src/diagnostics/`), completely independent of VS Code.
+- Supports symbol tables, lexical scopes, inner-block shadowing, forward top-level declarations, reference classification, ownership-preserving `TypeInfo` parsing/resolution, and semantic diagnostics (`NDA_SEM_*`).
+- Complete type-compatibility checking and HMMM/CDMM lifetime enforcement are deferred to subsequent milestones.
 
 ## Repository Conventions
 

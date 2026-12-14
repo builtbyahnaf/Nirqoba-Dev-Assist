@@ -37,6 +37,13 @@ src/
 │   ├── tokens.js           # Nirqoba 0.996-prerelease token & keyword tables
 │   ├── tokenizer.js        # Deterministic single-pass lexer with exact offsets & diagnostics
 │   └── parser.js           # Structural parser with scope tracking & error recovery
+├── semantic/
+│   ├── index.js            # Public semantic API (analyzeSemantics)
+│   ├── symbol.js           # Deterministic source-based SymbolKind & symbol records
+│   ├── scope.js            # Hierarchical ScopeTree (module, class/struct/impl, function, block)
+│   ├── typeInfo.js         # Structured TypeInfo parser preserving HMMM/CDMM ownership
+│   ├── typeResolver.js     # Type alias, generic, and user-defined type resolution
+│   └── resolver.js         # Hoisted declaration & lexical reference resolution
 └── diagnostics/
     ├── index.js            # Pure-JS diagnostics, fix, and hover pipeline
     ├── severity.js         # Internal severity levels (error, warning, information, hint)

@@ -8,14 +8,14 @@ Offline developer assistant for the **Nirqoba** programming language (`.nrqba`) 
 
 Nirqoba Dev Assist (NDA) is a lightweight, fully offline VS Code extension designed to grow into a modular language-analysis assistant (syntax diagnostics, convention checks, HMMM/CDMM-aware analysis, performance recommendations, quick fixes, and hover explanations) while sharing a reusable analysis core with the future Nirqoba Code Assistant (NCA) CLI.
 
-Currently at **Milestone 4 (Quick Fixes & Hover Explanations)**:
+Currently at **Milestone 5 (Semantic Analysis & Symbol Resolution)**:
 
 - Registers the `nirqoba` language ID and `.nrqba` file extension.
 - Activates cleanly when opening a `.nrqba` file or invoking `Nirqoba Dev Assist: Check Extension Status`.
-- Provides a zero-dependency Nirqoba `0.996-prerelease` tokenizer, structural parser, and pure-JS diagnostics, fix, and hover engine (`src/language/`, `src/diagnostics/`).
-- Reports live VS Code diagnostics (errors, warnings, information) with debounced updates and automatic clearing on document close.
-- Offers safe, deterministic Quick Fixes (`CodeActionKind.QuickFix` and `SourceFixAll`) for deprecated numeric aliases (`i8`..`i64`, `u8`..`u64`, `f32`, `f64`) and `register` modifier ordering (`var register` -> `register var`, `let register` -> `register let`), with stale-document protection.
-- Provides contextual Markdown hover explanations backed by the authoritative rule registry (rule ID, description, rationale, example, suggested fix, and Nirqoba version).
+- Provides a zero-dependency Nirqoba `0.996-prerelease` tokenizer, structural parser, semantic analyzer (`src/semantic/`), and pure-JS diagnostics, fix, and hover engine (`src/language/`, `src/diagnostics/`).
+- Builds hierarchical lexical scopes, deterministic symbols, reference tracking, and ownership-preserving type resolution (including `borrow`, `owned`, `ptr`, `array_view`, generics, and `type` aliases).
+- Reports live VS Code diagnostics (lexical, syntactic, convention, and semantic rules such as duplicate declarations, undeclared local identifiers, unknown types, and `main` parameters) with debounced updates and automatic clearing on document close.
+- Offers safe, deterministic Quick Fixes (`CodeActionKind.QuickFix` and `SourceFixAll`) and Markdown hover explanations backed by the authoritative rule registry.
 - Deactivates cleanly with proper VS Code disposable management.
 
 ## Fully Offline
