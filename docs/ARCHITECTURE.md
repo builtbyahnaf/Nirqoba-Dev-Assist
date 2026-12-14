@@ -27,16 +27,34 @@ Investigation of the workspace ecosystem revealed an existing sibling extension,
 ```text
 src/
 ├── extension.js            # VS Code lifecycle (activate / deactivate) and command wiring
-└── core/
-    └── extensionInfo.js    # Pure-JS metadata & status formatting (zero vscode imports)
+├── core/
+│   └── extensionInfo.js    # Pure-JS metadata & status formatting (zero vscode imports)
+└── language/
+    ├── index.js            # Public language API (tokenize, parse, analyzeSource)
+    ├── tokens.js           # Nirqoba 0.996-prerelease token & keyword tables
+    ├── tokenizer.js        # Deterministic single-pass lexer with exact offsets & diagnostics
+    └── parser.js           # Structural parser with scope tracking & error recovery
 ```
 
 ### Core Rule: Editor vs. Analysis Separation
 
 - `src/extension.js` (and future VS Code provider adapters) owns all `vscode` API calls.
-- `src/core/` (and future `src/language/`, `src/diagnostics/`, `src/utils/`) must **never** import `vscode`. This guarantees that the future NCA CLI can `require()` the exact same analysis core directly.
+- `src/core/` and `src/language/` (and future `src/diagnostics/`, `src/utils/`) must **never** import `vscode`. This guarantees that the future NCA CLI can `require()` the exact same analysis core directly.
 
-## 4. Extension Lifecycle (Milestone 1)
+## 4. Language Processing (`src/language/`)
+
+### Tokenizer (`src/language/tokenizer.js`)
+- Single-pass deterministic scanner preserving 0-based `line`, `column`, and UTF-16 `offset` (`start`/`end`) for every token.
+- Handles `//` and non-nesting `/* ... */` comments, LF/CRLF line endings, decimal/hex/binary/scientific-float literals with `_` separators, strings/chars with `\n`, `\r`, `\t`, `\\`, `\"`, `\'`, `\0`, `\e`, `\xNN` escapes, and maximal-munch punctuators (`...`, `<<=`, `>>=`, `=>`, `->`, `::`, etc.).
+- Reports lexical diagnostics (`NDA_LEX_UNTERMINATED_STRING`, `NDA_LEX_UNTERMINATED_CHAR`, `NDA_LEX_INVALID_CHAR`, `NDA_LEX_INVALID_ESCAPE`, `NDA_LEX_INVALID_NUMBER`, `NDA_LEX_UNTERMINATED_COMMENT`, `NDA_LEX_UNEXPECTED_CHAR`).
+
+### Structural Parser (`src/language/parser.js`)
+- **Supported top-level constructs:** `module`, `import` (identifier or quoted path with optional `as` alias), `@repr(C)` / attributes, `extern` (`"C"`, `__stdcall`, `__cdecl`, `__system`, variadic `...`), `struct`, `class` (fields, `static`/`async`/instance methods, both `ReturnType function name(...)` and `function name(...) -> ReturnType`), `enum`, `interface`, `impl ... for ...`, `type` aliases, `const`, and top-level `let`/`var`/`register` bindings.
+- **Supported statements & scopes:** nested `{ ... }` blocks with parent-child `scopes`, `let`/`var`/`register`, `const`, `return`, `if`/`else`, `while`, `do ... while`, `for`, `switch`/`case`/`default`, `break`/`continue`/`goto`/labels, `defer`, `task_scope`, `with_timeout`, `await for`, and expression statements.
+- **Explicitly flagged unsupported/invalid constructs:** reserved `trait` (`NDA_PARSE_RESERVED_TRAIT`), unsupported `try`/`catch` (`NDA_PARSE_UNSUPPORTED_CONSTRUCT`), Rust-style top-level `fn name(...)` (`NDA_PARSE_INVALID_FUNCTION_SYNTAX`), colon-typed `let x: int` (`NDA_PARSE_INVALID_VAR_SYNTAX`), and missing `(...)` in control flow (`NDA_PARSE_MISSING_PARENS`).
+- **Known limitations:** Expressions are scanned structurally (balanced delimiters up to statement terminators) rather than building a full operator-precedence expression AST; type checking, name resolution, and semantic `NRQxxxx` rules are deferred to Milestone 3+.
+
+## 5. Extension Lifecycle (Milestone 1+)
 
 1. VS Code activates NDA on `onLanguage:nirqoba` (opening a `.nrqba` file) or `onCommand:nirqobaDevAssist.status`.
 2. `activate(context)` records activation state, creates a `Nirqoba Dev Assist` output channel, registers `nirqobaDevAssist.status`, and logs activation confirmation (showing an unobtrusive status bar message or info message on command invocation).

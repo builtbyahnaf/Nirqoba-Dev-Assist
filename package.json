@@ -50,6 +50,7 @@
     "test": "node --test tests/*.test.js regr_tests/*.test.js",
     "test:unit": "node --test tests/*.test.js",
     "test:regr": "node --test regr_tests/*.test.js",
+    "benchmark": "node scripts/benchmark.js",
     "vscode:prepublish": "npm test",
     "package": "npx vsce package --no-dependencies --allow-missing-repository"
   },
