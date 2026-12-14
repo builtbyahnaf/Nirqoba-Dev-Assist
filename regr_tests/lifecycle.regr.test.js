@@ -11,6 +11,7 @@ const extensionPath = path.join(__dirname, '..', 'src', 'extension.js');
 
 const fakeVscode = {
   DiagnosticSeverity: { Error: 0, Warning: 1, Information: 2, Hint: 3 },
+  CodeActionKind: { QuickFix: 'quickfix', SourceFixAll: 'source.fixAll' },
   Range: class Range {
     constructor(sl, sc, el, ec) {
       this.start = { line: sl, character: sc };
@@ -24,9 +25,38 @@ const fakeVscode = {
       this.severity = severity;
     }
   },
+  CodeAction: class CodeAction {
+    constructor(title, kind) {
+      this.title = title;
+      this.kind = kind;
+    }
+  },
+  WorkspaceEdit: class WorkspaceEdit {
+    replace() {}
+  },
+  MarkdownString: class MarkdownString {
+    constructor(value = '') {
+      this.value = value;
+    }
+  },
+  Hover: class Hover {
+    constructor(contents, range) {
+      this.contents = contents;
+      this.range = range;
+    }
+  },
   languages: {
     createDiagnosticCollection() {
       return { set() {}, delete() {}, clear() {}, dispose() {} };
+    },
+    registerCodeActionsProvider() {
+      return { dispose() {} };
+    },
+    registerHoverProvider() {
+      return { dispose() {} };
+    },
+    getDiagnostics() {
+      return [];
     }
   },
   workspace: {

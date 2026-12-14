@@ -18,6 +18,7 @@ let outputDisposed = false;
 
 const fakeVscode = {
   DiagnosticSeverity: { Error: 0, Warning: 1, Information: 2, Hint: 3 },
+  CodeActionKind: { QuickFix: 'quickfix', SourceFixAll: 'source.fixAll' },
   Range: class Range {
     constructor(sl, sc, el, ec) {
       this.start = { line: sl, character: sc };
@@ -31,9 +32,38 @@ const fakeVscode = {
       this.severity = severity;
     }
   },
+  CodeAction: class CodeAction {
+    constructor(title, kind) {
+      this.title = title;
+      this.kind = kind;
+    }
+  },
+  WorkspaceEdit: class WorkspaceEdit {
+    replace() {}
+  },
+  MarkdownString: class MarkdownString {
+    constructor(value = '') {
+      this.value = value;
+    }
+  },
+  Hover: class Hover {
+    constructor(contents, range) {
+      this.contents = contents;
+      this.range = range;
+    }
+  },
   languages: {
     createDiagnosticCollection() {
       return { set() {}, delete() {}, clear() {}, dispose() {} };
+    },
+    registerCodeActionsProvider() {
+      return { dispose() {} };
+    },
+    registerHoverProvider() {
+      return { dispose() {} };
+    },
+    getDiagnostics() {
+      return [];
     }
   },
   workspace: {
@@ -103,7 +133,7 @@ test('extension activates, executes status command, and deactivates cleanly', ()
   assert.ok(statusBarMessages.length >= 1);
   assert.ok(outputLines.some((line) => line.includes('activated (offline mode)')));
   assert.ok(registeredCommands.has('nirqobaDevAssist.status'));
-  assert.equal(context.subscriptions.length, 3);
+  assert.equal(context.subscriptions.length, 5);
 
   activeEditor = {
     document: {
