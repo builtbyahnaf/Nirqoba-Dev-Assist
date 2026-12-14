@@ -26,8 +26,10 @@ Investigation of the workspace ecosystem revealed an existing sibling extension,
 
 ```text
 src/
-├── extension.js            # VS Code lifecycle (activate / deactivate) and command wiring
+├── extension.js            # VS Code lifecycle (activate / deactivate) and provider wiring
 ├── diagnosticProvider.js   # VS Code DiagnosticCollection & debounced document listeners
+├── codeActionProvider.js   # VS Code CodeActionProvider (QuickFix & SourceFixAll)
+├── hoverProvider.js        # VS Code HoverProvider for NDA diagnostic explanations
 ├── core/
 │   └── extensionInfo.js    # Pure-JS metadata & status formatting (zero vscode imports)
 ├── language/
@@ -36,11 +38,13 @@ src/
 │   ├── tokenizer.js        # Deterministic single-pass lexer with exact offsets & diagnostics
 │   └── parser.js           # Structural parser with scope tracking & error recovery
 └── diagnostics/
-    ├── index.js            # Pure-JS diagnostics pipeline (diagnoseSource)
+    ├── index.js            # Pure-JS diagnostics, fix, and hover pipeline
     ├── severity.js         # Internal severity levels (error, warning, information, hint)
-    ├── ruleRegistry.js     # Authoritative rule metadata, rationale, and suggestions
+    ├── ruleRegistry.js     # Authoritative rule metadata, rationale, examples, suggestions
     ├── diagnostic.js       # Diagnostic builder, rule-config resolution, deduplication
-    └── rules.js            # Verified convention & Nirqoba-specific rule evaluators
+    ├── rules.js            # Verified convention & Nirqoba-specific rule evaluators
+    ├── fixes.js            # Pure-JS deterministic quick-fix & edit-validation engine
+    └── hover.js            # Pure-JS Markdown hover formatter using ruleRegistry
 ```
 
 ### Core Rule: Editor vs. Analysis Separation
