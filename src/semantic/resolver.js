@@ -54,6 +54,7 @@ function resolveSemantics(ast, tokens) {
   const diagnostics = [];
   const unsupportedMarkers = [];
   const importsByName = new Map();
+  const enumVariantsByShortName = new Map();
   const declarationNameOffsets = new Set();
 
   const moduleScope = scopeTree.createScope(
@@ -299,7 +300,7 @@ function resolveSemantics(ast, tokens) {
       );
       for (const variant of decl.variants || []) {
         if (variant.name) {
-          registerSymbol(
+          const varSym = registerSymbol(
             moduleScope.id,
             createSymbol({
               kind: SymbolKind.ENUM_VARIANT,
@@ -309,6 +310,9 @@ function resolveSemantics(ast, tokens) {
               metadata: { enumName: decl.name, variantName: variant.name }
             })
           );
+          if (varSym) {
+            enumVariantsByShortName.set(variant.name, varSym);
+          }
         }
       }
       if (enumSym) enumSym.metadata.variantCount = (decl.variants || []).length;
@@ -525,6 +529,24 @@ function resolveSemantics(ast, tokens) {
 
     // Skip member access RHS (`obj.field`, `mod.fn`, `Type::new`)
     if (prev && (prev.value === '.' || prev.value === '::')) continue;
+
+    // Resolve `error_type VariantA OR VariantB:` against known enum variants
+    if (prev && (prev.value === 'error_type' || prev.value === 'OR')) {
+      const varSym = enumVariantsByShortName.get(tok.value);
+      if (varSym) {
+        const ref = { symbolId: varSym.id, name: tok.value, scopeId, range: tokenRange(tok), kind: 'enum_variant' };
+        varSym.references.push(ref);
+        references.push(ref);
+      } else {
+        unresolvedReferences.push({
+          name: tok.value,
+          scopeId,
+          range: tokenRange(tok),
+          category: UnresolvedCategory.UNSUPPORTED_OR_AMBIGUOUS
+        });
+      }
+      continue;
+    }
 
     // Skip struct literal field labels (`Point { x: 1 }`) and goto labels (`done:`)
     if (next && next.value === ':') continue;
