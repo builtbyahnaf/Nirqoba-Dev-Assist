@@ -10,6 +10,31 @@ const originalLoad = Module._load;
 const extensionPath = path.join(__dirname, '..', 'src', 'extension.js');
 
 const fakeVscode = {
+  DiagnosticSeverity: { Error: 0, Warning: 1, Information: 2, Hint: 3 },
+  Range: class Range {
+    constructor(sl, sc, el, ec) {
+      this.start = { line: sl, character: sc };
+      this.end = { line: el, character: ec };
+    }
+  },
+  Diagnostic: class Diagnostic {
+    constructor(range, message, severity) {
+      this.range = range;
+      this.message = message;
+      this.severity = severity;
+    }
+  },
+  languages: {
+    createDiagnosticCollection() {
+      return { set() {}, delete() {}, clear() {}, dispose() {} };
+    }
+  },
+  workspace: {
+    textDocuments: [],
+    onDidOpenTextDocument() { return { dispose() {} }; },
+    onDidChangeTextDocument() { return { dispose() {} }; },
+    onDidCloseTextDocument() { return { dispose() {} }; }
+  },
   window: {
     activeTextEditor: null,
     createOutputChannel() {

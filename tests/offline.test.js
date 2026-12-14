@@ -43,8 +43,8 @@ test('runtime files contain no network, process, AI, or LSP dependencies', () =>
   }
 });
 
-test('src/core and src/language modules do not import vscode', () => {
-  const sharedDirs = ['core', 'language'];
+test('src/core, src/language, and src/diagnostics modules do not import vscode', () => {
+  const sharedDirs = ['core', 'language', 'diagnostics'];
   for (const dirName of sharedDirs) {
     const dirFiles = collectJsFiles(path.join(srcDir, dirName));
     assert.ok(dirFiles.length >= 1, `Expected JS files in src/${dirName}`);

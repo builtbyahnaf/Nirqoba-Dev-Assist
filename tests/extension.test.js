@@ -17,6 +17,31 @@ let activeEditor = null;
 let outputDisposed = false;
 
 const fakeVscode = {
+  DiagnosticSeverity: { Error: 0, Warning: 1, Information: 2, Hint: 3 },
+  Range: class Range {
+    constructor(sl, sc, el, ec) {
+      this.start = { line: sl, character: sc };
+      this.end = { line: el, character: ec };
+    }
+  },
+  Diagnostic: class Diagnostic {
+    constructor(range, message, severity) {
+      this.range = range;
+      this.message = message;
+      this.severity = severity;
+    }
+  },
+  languages: {
+    createDiagnosticCollection() {
+      return { set() {}, delete() {}, clear() {}, dispose() {} };
+    }
+  },
+  workspace: {
+    textDocuments: [],
+    onDidOpenTextDocument() { return { dispose() {} }; },
+    onDidChangeTextDocument() { return { dispose() {} }; },
+    onDidCloseTextDocument() { return { dispose() {} }; }
+  },
   window: {
     get activeTextEditor() {
       return activeEditor;
@@ -78,7 +103,7 @@ test('extension activates, executes status command, and deactivates cleanly', ()
   assert.ok(statusBarMessages.length >= 1);
   assert.ok(outputLines.some((line) => line.includes('activated (offline mode)')));
   assert.ok(registeredCommands.has('nirqobaDevAssist.status'));
-  assert.equal(context.subscriptions.length, 2);
+  assert.equal(context.subscriptions.length, 3);
 
   activeEditor = {
     document: {
