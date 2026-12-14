@@ -1,0 +1,36 @@
+// Valid Nirqoba (0.996-prerelease) example with class, enum, and Result.
+import result;
+
+enum ValidationErr {
+    Negative,
+    TooLarge
+}
+
+class Counter {
+    private int count;
+
+    public static function new(int start) -> Counter {
+        return Counter { count: start };
+    }
+
+    public int function next() {
+        self.count = self.count + 1;
+        return self.count;
+    }
+}
+
+result.Result<int, ValidationErr> function check_limit(int n) {
+    if (n < 0) { return result.err(ValidationErr.Negative); }
+    if (n > 100) { return result.err(ValidationErr.TooLarge); }
+    return result.ok(n);
+}
+
+int function main() {
+    var Counter c = Counter.new(0);
+    let int first = c.next();
+    let int checked = attempt check_limit(first) fetch_error {
+        error_type Negative OR TooLarge: fallback 0;
+    };
+    print(checked);
+    return 0;
+}

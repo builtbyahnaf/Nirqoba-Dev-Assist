@@ -1,0 +1,11 @@
+// Minimal valid Nirqoba (0.996-prerelease) program for NDA foundation testing.
+
+int function add(int a, int b) {
+    return a + b;
+}
+
+int function main() {
+    let int result_val = add(20, 22);
+    print(result_val);
+    return 0;
+}

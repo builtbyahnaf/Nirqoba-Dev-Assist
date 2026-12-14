@@ -1,0 +1,59 @@
+{
+  "name": "nirqoba-dev-assist",
+  "displayName": "Nirqoba Dev Assist",
+  "description": "Offline developer assistant for Nirqoba (.nrqba): foundational diagnostics, conventions, and analysis architecture.",
+  "version": "0.1.0",
+  "publisher": "nirqoba",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0",
+    "node": ">=20.0.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Linters"
+  ],
+  "keywords": [
+    "nirqoba",
+    "nrqba",
+    "dev-assist",
+    "diagnostics",
+    "offline"
+  ],
+  "activationEvents": [
+    "onLanguage:nirqoba",
+    "onCommand:nirqobaDevAssist.status"
+  ],
+  "main": "./src/extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "nirqoba",
+        "aliases": [
+          "Nirqoba",
+          "nirqoba",
+          "nrqba"
+        ],
+        "extensions": [
+          ".nrqba"
+        ]
+      }
+    ],
+    "commands": [
+      {
+        "command": "nirqobaDevAssist.status",
+        "title": "Nirqoba Dev Assist: Check Extension Status"
+      }
+    ]
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.js regr_tests/*.test.js",
+    "test:unit": "node --test tests/*.test.js",
+    "test:regr": "node --test regr_tests/*.test.js",
+    "vscode:prepublish": "npm test",
+    "package": "npx vsce package --no-dependencies --allow-missing-repository"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "^3.0.0"
+  }
+}
