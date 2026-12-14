@@ -43,13 +43,16 @@ test('runtime files contain no network, process, AI, or LSP dependencies', () =>
   }
 });
 
-test('src/core modules do not import vscode', () => {
-  const coreFiles = collectJsFiles(path.join(srcDir, 'core'));
-  assert.ok(coreFiles.length >= 1);
+test('src/core and src/language modules do not import vscode', () => {
+  const sharedDirs = ['core', 'language'];
+  for (const dirName of sharedDirs) {
+    const dirFiles = collectJsFiles(path.join(srcDir, dirName));
+    assert.ok(dirFiles.length >= 1, `Expected JS files in src/${dirName}`);
 
-  for (const filePath of coreFiles) {
-    const source = fs.readFileSync(filePath, 'utf8');
-    const rel = path.relative(root, filePath);
-    assert.ok(!/require\(\s*['"]vscode['"]\s*\)/.test(source), `${rel} must not import vscode`);
+    for (const filePath of dirFiles) {
+      const source = fs.readFileSync(filePath, 'utf8');
+      const rel = path.relative(root, filePath);
+      assert.ok(!/require\(\s*['"]vscode['"]\s*\)/.test(source), `${rel} must not import vscode`);
+    }
   }
 });
