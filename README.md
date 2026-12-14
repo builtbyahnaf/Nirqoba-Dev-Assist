@@ -86,4 +86,4 @@ npm run package
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See the `LICENSE` file in this package.
