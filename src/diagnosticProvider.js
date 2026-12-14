@@ -148,9 +148,16 @@ function registerDiagnosticProvider(context, options = {}) {
     context.subscriptions.push(providerDisposable);
   }
 
+  function getAnalyzedVersion(uri) {
+    if (!uri) return null;
+    const key = uri.toString();
+    return analyzedVersions.has(key) ? analyzedVersions.get(key) : null;
+  }
+
   return {
     collection,
     refreshDocument,
+    getAnalyzedVersion,
     dispose
   };
 }

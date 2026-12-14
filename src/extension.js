@@ -7,6 +7,8 @@ const {
   formatStatusMessage
 } = require('./core/extensionInfo');
 const { registerDiagnosticProvider } = require('./diagnosticProvider');
+const { registerCodeActionProvider } = require('./codeActionProvider');
+const { registerHoverProvider } = require('./hoverProvider');
 
 let runtimeState = {
   active: false,
@@ -40,6 +42,8 @@ function activate(context) {
 
   const outputChannel = vscode.window.createOutputChannel(EXTENSION_NAME);
   const diagnosticProvider = registerDiagnosticProvider(context, { outputChannel });
+  registerCodeActionProvider(context, diagnosticProvider);
+  registerHoverProvider(context);
   runtimeState = {
     active: true,
     activatedAt: new Date().toISOString(),
