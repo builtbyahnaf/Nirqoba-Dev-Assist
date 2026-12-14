@@ -1,0 +1,204 @@
+'use strict';
+
+const { Severity } = require('./severity');
+
+/**
+ * Authoritative registry of Nirqoba Dev Assist (NDA) diagnostic rules
+ * for Nirqoba 0.996-prerelease.
+ */
+const RULE_REGISTRY = Object.freeze({
+  // --- Lexical rules ---
+  NDA_LEX_UNTERMINATED_STRING: {
+    code: 'NDA_LEX_UNTERMINATED_STRING',
+    defaultSeverity: Severity.ERROR,
+    category: 'lexical',
+    nirqobaVersion: '0.996-prerelease',
+    title: 'Unterminated string literal',
+    description: 'A double-quoted string literal reached end-of-line or EOF without a closing quote.',
+    rationale: 'Nirqoba string literals are single-line and must be closed with `"` (NRQ1007).',
+    suggestion: 'Add a closing `"` or use `\\n` for line breaks.'
+  },
+  NDA_LEX_UNTERMINATED_CHAR: {
+    code: 'NDA_LEX_UNTERMINATED_CHAR',
+    defaultSeverity: Severity.ERROR,
+    category: 'lexical',
+    nirqobaVersion: '0.996-prerelease',
+    title: 'Unterminated character literal',
+    description: 'A single-quoted character literal reached end-of-line or EOF without a closing quote.',
+    rationale: 'Nirqoba character literals must be closed with `\'` (NRQ1011).',
+    suggestion: "Add a closing `'` around the character."
+  },
+  NDA_LEX_INVALID_CHAR: {
+    code: 'NDA_LEX_INVALID_CHAR',
+    defaultSeverity: Severity.ERROR,
+    category: 'lexical',
+    nirqobaVersion: '0.996-prerelease',
+    title: 'Invalid character literal',
+    description: 'Character literal is empty (`\'\'`).',
+    rationale: 'A `char` literal must represent a single Unicode scalar value or valid escape.',
+    suggestion: "Provide a character such as `'a'` or `'\\0'`."
+  },
+  NDA_LEX_INVALID_ESCAPE: {
+    code: 'NDA_LEX_INVALID_ESCAPE',
+    defaultSeverity: Severity.ERROR,
+    category: 'lexical',
+    nirqobaVersion: '0.996-prerelease',
+    title: 'Invalid escape sequence',
+    description: 'Unknown or malformed escape sequence inside a string or character literal.',
+    rationale: 'Nirqoba only permits \\n, \\r, \\t, \\\\, \\", \\\', \\0, \\e, and \\xNN (NRQ1006).',
+    suggestion: 'Use a supported escape sequence or escape the backslash as `\\\\`.'
+  },
+  NDA_LEX_INVALID_NUMBER: {
+    code: 'NDA_LEX_INVALID_NUMBER',
+    defaultSeverity: Severity.ERROR,
+    category: 'lexical',
+    nirqobaVersion: '0.996-prerelease',
+    title: 'Malformed numeric literal',
+    description: 'Numeric literal is missing digits after `0x`, `0b`, or exponent `e`/`E`.',
+    rationale: 'Hex, binary, and scientific-notation literals require at least one digit (NRQ1010).',
+    suggestion: 'Complete the numeric literal digits.'
+  },
+  NDA_LEX_UNTERMINATED_COMMENT: {
+    code: 'NDA_LEX_UNTERMINATED_COMMENT',
+    defaultSeverity: Severity.ERROR,
+    category: 'lexical',
+    nirqobaVersion: '0.996-prerelease',
+    title: 'Unterminated block comment',
+    description: 'A `/*` block comment reached EOF without a closing `*/`.',
+    rationale: 'Nirqoba block comments do not nest and must be closed with `*/` (NRQ1007).',
+    suggestion: 'Add a closing `*/`.'
+  },
+  NDA_LEX_UNEXPECTED_CHAR: {
+    code: 'NDA_LEX_UNEXPECTED_CHAR',
+    defaultSeverity: Severity.ERROR,
+    category: 'lexical',
+    nirqobaVersion: '0.996-prerelease',
+    title: 'Unexpected character',
+    description: 'Encountered a character outside Nirqoba\'s lexical alphabet.',
+    rationale: 'Characters such as `` ` ``, `$`, or `#` are not valid Nirqoba tokens outside strings/comments.',
+    suggestion: 'Remove or replace the unexpected character.'
+  },
+
+  // --- Syntactic & structural rules ---
+  NDA_PARSE_RESERVED_TRAIT: {
+    code: 'NDA_PARSE_RESERVED_TRAIT',
+    defaultSeverity: Severity.ERROR,
+    category: 'unsupported',
+    nirqobaVersion: '0.996-prerelease',
+    title: 'Reserved `trait` keyword',
+    description: '`trait` is reserved for post-1.0 in Nirqoba 0.996-prerelease.',
+    rationale: 'Using `trait` fails compilation with NRQ3036; behavioral contracts use `interface` + `impl`.',
+    suggestion: 'Replace `trait` with `interface` and implement it via `impl Interface for Type`.'
+  },
+  NDA_PARSE_UNSUPPORTED_CONSTRUCT: {
+    code: 'NDA_PARSE_UNSUPPORTED_CONSTRUCT',
+    defaultSeverity: Severity.ERROR,
+    category: 'unsupported',
+    nirqobaVersion: '0.996-prerelease',
+    title: 'Unsupported `try`/`catch` construct',
+    description: 'Nirqoba does not support exception-based `try`/`catch` control flow.',
+    rationale: 'Errors are explicit values handled via `Result<T, E>`, `Option<T>`, `?`, or `attempt ... fetch_error`.',
+    suggestion: 'Use `Result<T, E>` with `switch`/`match` or `attempt ... fetch_error`.'
+  },
+  NDA_PARSE_INVALID_FUNCTION_SYNTAX: {
+    code: 'NDA_PARSE_INVALID_FUNCTION_SYNTAX',
+    defaultSeverity: Severity.ERROR,
+    category: 'syntax',
+    nirqobaVersion: '0.996-prerelease',
+    title: 'Invalid top-level function syntax',
+    description: 'Top-level functions must place the return type before `function`, not `fn`.',
+    rationale: 'Nirqoba uses `ReturnType function name(...)` at top level (`fn` is only for closure/function types).',
+    suggestion: 'Rewrite as `int function name(...)`.'
+  },
+  NDA_PARSE_INVALID_VAR_SYNTAX: {
+    code: 'NDA_PARSE_INVALID_VAR_SYNTAX',
+    defaultSeverity: Severity.ERROR,
+    category: 'syntax',
+    nirqobaVersion: '0.996-prerelease',
+    title: 'Invalid variable declaration syntax',
+    description: 'Variable type must precede the variable name, not follow a colon (`let x: int`).',
+    rationale: 'Nirqoba requires `let <Type> <name> = <expr>;` or inferred `let <name> = <expr>;`.',
+    suggestion: 'Move the type before the variable name and remove `:`.'
+  },
+  NDA_PARSE_MISSING_PARENS: {
+    code: 'NDA_PARSE_MISSING_PARENS',
+    defaultSeverity: Severity.ERROR,
+    category: 'syntax',
+    nirqobaVersion: '0.996-prerelease',
+    title: 'Missing required parentheses',
+    description: 'Parentheses are mandatory around conditions in `if`, `while`, `for`, and `switch`.',
+    rationale: 'Nirqoba requires `if (cond) { ... }`, `while (cond) { ... }`, `switch (val) { ... }`.',
+    suggestion: 'Wrap the condition or discriminant in `(...)`.'
+  },
+  NDA_PARSE_UNCLOSED_DELIMITER: {
+    code: 'NDA_PARSE_UNCLOSED_DELIMITER',
+    defaultSeverity: Severity.ERROR,
+    category: 'syntax',
+    nirqobaVersion: '0.996-prerelease',
+    title: 'Unclosed delimiter',
+    description: 'An opening `{`, `(`, `[`, or `<` delimiter has no matching closer.',
+    rationale: 'Unbalanced delimiters prevent clean block or expression termination.',
+    suggestion: 'Add the matching closing delimiter.'
+  },
+  NDA_PARSE_EXPECTED_SEMICOLON: {
+    code: 'NDA_PARSE_EXPECTED_SEMICOLON',
+    defaultSeverity: Severity.ERROR,
+    category: 'syntax',
+    nirqobaVersion: '0.996-prerelease',
+    title: 'Missing semicolon',
+    description: 'Statements and declarations in Nirqoba must be terminated with `;`.',
+    rationale: 'Nirqoba is semicolon-terminated, including `let x = match ...;` and `attempt ...;`.',
+    suggestion: 'Add `;` at the end of the statement.'
+  },
+
+  // --- Convention & Nirqoba-specific rules ---
+  NDA_CONV_DEPRECATED_TYPE_ALIAS: {
+    code: 'NDA_CONV_DEPRECATED_TYPE_ALIAS',
+    defaultSeverity: Severity.WARNING,
+    category: 'convention',
+    nirqobaVersion: '0.996-prerelease',
+    title: 'Deprecated numeric type alias',
+    description: 'Legacy short numeric aliases (`i8`..`i64`, `u8`..`u64`, `f32`, `f64`) are deprecated.',
+    rationale: 'Nirqoba 0.963+ standardizes on canonical names (`int8`..`int64`, `uint8`..`uint64`, `float`, `double`).',
+    suggestion: 'Replace with the canonical Nirqoba type name.'
+  },
+  NDA_CONV_REGISTER_ORDER: {
+    code: 'NDA_CONV_REGISTER_ORDER',
+    defaultSeverity: Severity.ERROR,
+    category: 'syntax',
+    nirqobaVersion: '0.996-prerelease',
+    title: 'Invalid `register` modifier placement',
+    description: '`register` must appear before `let` or `var`, never after.',
+    rationale: 'Nirqoba requires `register let x = ...;` or `register var x = ...;` (never `var register`).',
+    suggestion: 'Move `register` before `let`/`var`.'
+  },
+  NDA_CONV_REGISTER_ADDRESS_OF: {
+    code: 'NDA_CONV_REGISTER_ADDRESS_OF',
+    defaultSeverity: Severity.ERROR,
+    category: 'convention',
+    nirqobaVersion: '0.996-prerelease',
+    title: 'Address-of (`&`) on `register` binding',
+    description: 'Taking the address of a `register`-qualified binding with `&` is forbidden.',
+    rationale: '`register` bindings lower to pure SSA registers and cannot have their address taken.',
+    suggestion: 'Remove `register` if you need a pointer to this variable.'
+  },
+  NDA_DIAG_EMPTY_FILE: {
+    code: 'NDA_DIAG_EMPTY_FILE',
+    defaultSeverity: Severity.INFORMATION,
+    category: 'convention',
+    nirqobaVersion: '0.996-prerelease',
+    title: 'Empty Nirqoba source file',
+    description: 'File contains no non-trivia tokens (NRQ1005).',
+    rationale: 'The Nirqoba compiler rejects empty or comment-only `.nrqba` files with NRQ1005.',
+    suggestion: 'Add at least one declaration (for example, `int function main() { return 0; }`).'
+  }
+});
+
+function getRuleMetadata(code) {
+  return RULE_REGISTRY[code] || null;
+}
+
+module.exports = {
+  RULE_REGISTRY,
+  getRuleMetadata
+};
