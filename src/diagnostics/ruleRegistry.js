@@ -199,6 +199,61 @@ const RULE_REGISTRY = Object.freeze({
     description: 'File contains no non-trivia tokens (NRQ1005).',
     rationale: 'The Nirqoba compiler rejects empty or comment-only `.nrqba` files with NRQ1005.',
     suggestion: 'Add at least one declaration (for example, `int function main() { return 0; }`).'
+  },
+
+  // --- Semantic rules ---
+  NDA_SEM_DUPLICATE_SYMBOL: {
+    code: 'NDA_SEM_DUPLICATE_SYMBOL',
+    defaultSeverity: Severity.ERROR,
+    category: 'semantic',
+    nirqobaVersion: '0.996-prerelease',
+    title: 'Duplicate declaration in same scope',
+    description: 'Two declarations share the same name in the exact same block or module scope.',
+    rationale: 'Nirqoba forbids redeclaring variables in the same block (NRQ3012) or duplicate top-level functions (NRQ3016).',
+    example: 'var int x = 1;\nx = 2;',
+    suggestion: 'Rename one declaration or reassign the existing variable.'
+  },
+  NDA_SEM_DUPLICATE_IMPORT: {
+    code: 'NDA_SEM_DUPLICATE_IMPORT',
+    defaultSeverity: Severity.ERROR,
+    category: 'semantic',
+    nirqobaVersion: '0.996-prerelease',
+    title: 'Duplicate import binding',
+    description: 'Two imports bind the same module stem or `as` alias in the same file.',
+    rationale: 'Conflicting import bindings in a module fail compilation with NRQ3032.',
+    example: 'import "dir_a/util" as util_a;\nimport "dir_b/util" as util_b;',
+    suggestion: 'Disambiguate one import using `import "..." as <unique_alias>;`.'
+  },
+  NDA_SEM_UNRESOLVED_REFERENCE: {
+    code: 'NDA_SEM_UNRESOLVED_REFERENCE',
+    defaultSeverity: Severity.ERROR,
+    category: 'semantic',
+    nirqobaVersion: '0.996-prerelease',
+    title: 'Undeclared identifier',
+    description: 'Identifier is not declared in any enclosing lexical scope and is not a known built-in or import.',
+    rationale: 'Referencing an undeclared identifier fails compilation with NRQ3011.',
+    suggestion: 'Declare the identifier or import the module that defines it.'
+  },
+  NDA_SEM_UNRESOLVED_TYPE: {
+    code: 'NDA_SEM_UNRESOLVED_TYPE',
+    defaultSeverity: Severity.ERROR,
+    category: 'semantic',
+    nirqobaVersion: '0.996-prerelease',
+    title: 'Unknown type name',
+    description: 'Type name does not match any primitive, built-in type, generic parameter, or user-defined type in scope.',
+    rationale: 'Using an unknown type name fails compilation with NRQ2003.',
+    suggestion: 'Import the defining module, declare the type, or use a canonical Nirqoba type.'
+  },
+  NDA_SEM_MAIN_PARAMETERS: {
+    code: 'NDA_SEM_MAIN_PARAMETERS',
+    defaultSeverity: Severity.ERROR,
+    category: 'semantic',
+    nirqobaVersion: '0.996-prerelease',
+    title: 'Parameters not allowed on `main`',
+    description: 'Entry point `main` must take zero parameters.',
+    rationale: 'Nirqoba entry point `main` accepts no parameters (NRQ3004); CLI arguments are read via `env.args()`.',
+    example: 'import env;\nint function main() {\n    var list.List<string_owned> argv = env.args();\n    return 0;\n}',
+    suggestion: 'Remove parameters from `main` and use `import env; env.args()`.'
   }
 });
 
