@@ -6,11 +6,13 @@ const {
   STATUS_COMMAND_ID,
   formatStatusMessage
 } = require('./core/extensionInfo');
+const { registerDiagnosticProvider } = require('./diagnosticProvider');
 
 let runtimeState = {
   active: false,
   activatedAt: null,
-  outputChannel: null
+  outputChannel: null,
+  diagnosticProvider: null
 };
 
 /**
@@ -37,10 +39,12 @@ function activate(context) {
     : '0.1.0';
 
   const outputChannel = vscode.window.createOutputChannel(EXTENSION_NAME);
+  const diagnosticProvider = registerDiagnosticProvider(context, { outputChannel });
   runtimeState = {
     active: true,
     activatedAt: new Date().toISOString(),
-    outputChannel
+    outputChannel,
+    diagnosticProvider
   };
 
   outputChannel.appendLine(`[${runtimeState.activatedAt}] ${EXTENSION_NAME} v${version} activated (offline mode).`);
@@ -71,13 +75,17 @@ function activate(context) {
  * Deactivates the Nirqoba Dev Assist extension and releases resources.
  */
 function deactivate() {
+  if (runtimeState.diagnosticProvider && typeof runtimeState.diagnosticProvider.dispose === 'function') {
+    runtimeState.diagnosticProvider.dispose();
+  }
   if (runtimeState.outputChannel && typeof runtimeState.outputChannel.dispose === 'function') {
     runtimeState.outputChannel.dispose();
   }
   runtimeState = {
     active: false,
     activatedAt: null,
-    outputChannel: null
+    outputChannel: null,
+    diagnosticProvider: null
   };
 }
 
