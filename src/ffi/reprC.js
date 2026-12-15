@@ -19,7 +19,7 @@ function isManagedFieldType(typeInfo) {
   if (typeInfo.ownership === 'owned' || typeInfo.ownership === 'borrow' || typeInfo.ownership === 'borrow_mut') {
     return true;
   }
-  if (typeInfo.kind === 'primitive' && typeInfo.name === 'string_owned') {
+  if (typeInfo.kind === 'primitive' && (typeInfo.baseName === 'string_owned' || typeInfo.name === 'string_owned')) {
     return true;
   }
   if (typeInfo.kind === 'generic' && MANAGED_COLLECTION_TYPES.has(typeInfo.symbolName)) {
