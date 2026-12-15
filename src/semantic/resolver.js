@@ -543,8 +543,8 @@ function resolveSemantics(ast, tokens) {
     const prev = i > 0 ? tokens[i - 1] : null;
     const next = i + 1 < tokens.length ? tokens[i + 1] : null;
 
-    // Skip member access RHS (`obj.field`, `mod.fn`, `Type::new`)
-    if (prev && (prev.value === '.' || prev.value === '::')) continue;
+    // Skip member access RHS (`obj.field`, `mod.fn`, `Type::new`) and attribute names (`@Nullable`, `@repr`)
+    if (prev && (prev.value === '.' || prev.value === '::' || prev.value === '@')) continue;
 
     // Resolve `error_type VariantA OR VariantB:` against known enum variants
     if (prev && (prev.value === 'error_type' || prev.value === 'OR')) {
