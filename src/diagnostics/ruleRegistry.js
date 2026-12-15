@@ -311,6 +311,107 @@ const RULE_REGISTRY = Object.freeze({
     rationale: 'Nirqoba GC is strictly opt-in; functions without managed allocations emit zero GC overhead.',
     example: 'var arr = memory.owned_array<int>(64);',
     suggestion: 'Prefer deterministic `owned` / `memory.owned_array<T>` or arenas unless managed GC is specifically needed.'
+  },
+
+  // --- FFI & ABI rules ---
+  NDA_FFI_UNKNOWN_ABI: {
+    code: 'NDA_FFI_UNKNOWN_ABI',
+    defaultSeverity: Severity.WARNING,
+    category: 'ffi',
+    nirqobaVersion: '0.996-prerelease',
+    title: 'Unrecognized extern ABI string',
+    description: 'Extern ABI string is not in the documented Nirqoba ABI set.',
+    rationale: 'Documented ABI strings are `"C"`, `"cdecl"`, `"stdcall"`, `"system"`, `"fastcall"`, `"win64"`, `"sysv64"`, and `"vectorcall"`.',
+    example: 'extern "C" __stdcall void function Sleep(uint32 ms);',
+    suggestion: 'Use `"C"` or another documented Nirqoba ABI string.'
+  },
+  NDA_FFI_CONFLICTING_CALLCONV: {
+    code: 'NDA_FFI_CONFLICTING_CALLCONV',
+    defaultSeverity: Severity.ERROR,
+    category: 'ffi',
+    nirqobaVersion: '0.996-prerelease',
+    title: 'Duplicate or conflicting calling conventions',
+    description: 'Multiple or conflicting calling-convention annotations appear on the same `extern` declaration.',
+    rationale: 'Nirqoba rejects duplicate or conflicting calling-convention annotations on `extern` declarations (NRQ3015).',
+    example: 'extern "C" __stdcall void function Sleep(uint32 ms);',
+    suggestion: 'Specify a single calling convention on the `extern` declaration.'
+  },
+  NDA_FFI_VARIADIC_CALLCONV: {
+    code: 'NDA_FFI_VARIADIC_CALLCONV',
+    defaultSeverity: Severity.ERROR,
+    category: 'ffi',
+    nirqobaVersion: '0.996-prerelease',
+    title: 'Callee-cleanup calling convention on variadic `extern`',
+    description: 'Variadic `extern` declarations (`...`) cannot use callee-cleanup conventions (`__stdcall`, `__fastcall`, `__vectorcall`).',
+    rationale: 'Callee-cleanup conventions require a fixed argument count; variadic C functions must use caller-cleanup (`__cdecl`, NRQ3015).',
+    example: 'extern "C" __cdecl int32 function printf(ptr byte fmt, ...);',
+    suggestion: 'Use `__cdecl` for variadic `extern "C"` functions.'
+  },
+  NDA_FFI_PLATFORM_CALLCONV: {
+    code: 'NDA_FFI_PLATFORM_CALLCONV',
+    defaultSeverity: Severity.WARNING,
+    category: 'ffi',
+    nirqobaVersion: '0.996-prerelease',
+    title: 'Target-platform calling convention mismatch',
+    description: 'The specified calling convention may not apply to the configured target platform.',
+    rationale: '`__stdcall`/`__win64`/`__fastcall`/`__vectorcall` target Windows, whereas `__sysv64` targets SysV x86_64.',
+    example: 'extern "C" __cdecl int32 function puts(ptr byte s);',
+    suggestion: 'Verify the calling convention matches the target ABI.'
+  },
+  NDA_FFI_REPR_C_NON_STRUCT: {
+    code: 'NDA_FFI_REPR_C_NON_STRUCT',
+    defaultSeverity: Severity.WARNING,
+    category: 'ffi',
+    nirqobaVersion: '0.996-prerelease',
+    title: '`@repr(C)` on non-struct declaration',
+    description: '`@repr(C)` is intended for `struct` declarations.',
+    rationale: 'Nirqoba enforces C ABI field ordering and alignment via `@repr(C)` on `struct` types.',
+    example: '@repr(C)\nstruct PointC { public int32 x; public int32 y; }',
+    suggestion: 'Remove `@repr(C)` from non-struct declarations.'
+  },
+  NDA_FFI_REPR_C_GENERIC: {
+    code: 'NDA_FFI_REPR_C_GENERIC',
+    defaultSeverity: Severity.ERROR,
+    category: 'ffi',
+    nirqobaVersion: '0.996-prerelease',
+    title: 'Generic `@repr(C)` struct',
+    description: '`@repr(C)` structs cannot declare generic type parameters.',
+    rationale: 'C ABI layouts require concrete, monomorphic field types.',
+    example: '@repr(C)\nstruct PointC { public int32 x; public int32 y; }',
+    suggestion: 'Define a concrete non-generic `@repr(C)` struct for FFI.'
+  },
+  NDA_FFI_REPR_C_MANAGED_FIELD: {
+    code: 'NDA_FFI_REPR_C_MANAGED_FIELD',
+    defaultSeverity: Severity.ERROR,
+    category: 'ffi',
+    nirqobaVersion: '0.996-prerelease',
+    title: 'CDMM-managed field in `@repr(C)` struct',
+    description: '`@repr(C)` struct contains a Nirqoba ownership-bearing or CDMM-managed field.',
+    rationale: 'C ABI structs must use C-compatible scalars, fixed arrays, or raw unowned pointers (`ptr T`, `ptr fn(...) -> R`).',
+    example: '@repr(C)\nstruct BufferC { public ptr byte data; public uint32 len; }',
+    suggestion: 'Replace managed/owned fields with raw `ptr T` or C-compatible scalar types.'
+  },
+  NDA_FFI_REPR_C_NESTED_NON_C: {
+    code: 'NDA_FFI_REPR_C_NESTED_NON_C',
+    defaultSeverity: Severity.ERROR,
+    category: 'ffi',
+    nirqobaVersion: '0.996-prerelease',
+    title: 'Non-`@repr(C)` struct embedded in `@repr(C)` struct',
+    description: '`@repr(C)` struct embeds a Nirqoba struct that lacks `@repr(C)` by value.',
+    rationale: 'Default Nirqoba structs reorder fields widest-alignment-first; nested by-value structs in `@repr(C)` must also be `@repr(C)`.',
+    example: '@repr(C)\nstruct Inner { public int32 a; }\n@repr(C)\nstruct Outer { public Inner inner; }',
+    suggestion: 'Annotate the nested struct with `@repr(C)`.'
+  },
+  NDA_FFI_NON_REPR_C_IN_EXTERN: {
+    code: 'NDA_FFI_NON_REPR_C_IN_EXTERN',
+    defaultSeverity: Severity.ERROR,
+    category: 'ffi',
+    nirqobaVersion: '0.996-prerelease',
+    title: 'Non-`@repr(C)` struct in `extern` signature',
+    description: '`extern` declaration passes or returns a non-`@repr(C)` struct by value.',
+    rationale: 'Only `@repr(C)` structs may cross a C FFI boundary by value (SYNTAX_GUIDELINES.md §18.2).',
+    example: '@repr(C)\nstruct Rect { public int32 w; public int32 h; }\nextern "C" void function draw_rect(Rect r);',
+    suggestion: 'Annotate the struct with `@repr(C)` or pass it via `ptr`.'
   }
 });
 

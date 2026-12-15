@@ -3,6 +3,7 @@
 const { analyzeSource } = require('../language');
 const { analyzeSemantics } = require('../semantic');
 const { analyzeMemory } = require('../memory');
+const { analyzeFfi } = require('../ffi');
 const { Severity } = require('./severity');
 const { RULE_REGISTRY, getRuleMetadata } = require('./ruleRegistry');
 const { deduplicateAndSortDiagnostics } = require('./diagnostic');
@@ -48,6 +49,9 @@ function diagnoseSource(source, config = {}) {
   const memory = (config && config.enableMemory === false) || !semantic
     ? null
     : analyzeMemory(source, { ast: analysis.ast, tokens: analysis.tokens, semantic });
+  const ffi = (config && config.enableFfi === false) || !semantic
+    ? null
+    : analyzeFfi(source, { ast: analysis.ast, tokens: analysis.tokens, semantic }, { target: config.target });
 
   const rawAndEnriched = enrichLanguageDiagnostics(analysis.diagnostics, source, ruleConfig);
   const semanticDiags = semantic
@@ -55,6 +59,9 @@ function diagnoseSource(source, config = {}) {
     : [];
   const memoryDiags = memory
     ? enrichLanguageDiagnostics(memory.findings, source, ruleConfig)
+    : [];
+  const ffiDiags = ffi
+    ? enrichLanguageDiagnostics(ffi.findings, source, ruleConfig)
     : [];
   const aliasDiags = evaluateDeprecatedAliases({ tokens: analysis.tokens, source, ruleConfig });
   const registerDiags = evaluateRegisterMisuse({ tokens: analysis.tokens, source, ruleConfig });
@@ -64,6 +71,7 @@ function diagnoseSource(source, config = {}) {
     ...rawAndEnriched,
     ...semanticDiags,
     ...memoryDiags,
+    ...ffiDiags,
     ...aliasDiags,
     ...registerDiags,
     ...emptyDiags
@@ -74,12 +82,14 @@ function diagnoseSource(source, config = {}) {
     ast: analysis.ast,
     semantic,
     memory,
+    ffi,
     stats: {
       tokenCount: analysis.stats.tokenCount,
       nodeCount: analysis.stats.nodeCount,
       symbolCount: semantic ? semantic.stats.symbolCount : 0,
       scopeCount: semantic ? semantic.stats.scopeCount : 0,
       memoryFindingCount: memory ? memory.stats.findingCount : 0,
+      ffiFindingCount: ffi ? ffi.stats.findingCount : 0,
       diagnosticCount: diagnostics.length
     }
   };
