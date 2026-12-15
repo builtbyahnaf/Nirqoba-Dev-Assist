@@ -81,3 +81,27 @@ int function main() {
     assert.ok(res.diagnostics.some((d) => d.code === 'NDA_SEM_UNRESOLVED_TYPE'));
   });
 });
+
+test('regression: sweep-line scope lookup resolves deeply nested scopes and shadowing accurately', () => {
+  const source = `
+int function outer(int a) {
+    let int x = a;
+    if (x > 0) {
+        let int x = 10;
+        while (x > 0) {
+            let int y = x;
+            if (y > 5) {
+                let int z = y + a;
+                print(z);
+            }
+            x = x - 1;
+        }
+    }
+    return x;
+}
+`;
+  const res = analyzeSemantics(source);
+  assert.equal(res.diagnostics.length, 0, JSON.stringify(res.diagnostics));
+  const zSym = res.symbols.find((s) => s.name === 'z');
+  assert.ok(zSym && zSym.references.length === 1);
+});

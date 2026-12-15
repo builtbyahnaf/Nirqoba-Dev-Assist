@@ -473,19 +473,32 @@ function resolveSemantics(ast, tokens) {
   }
 
   // --- Pass 5: Reference Resolution across function/block scopes ---
-  // Sort spans innermost-first (smallest span length first) for O(1) innermost scope match.
-  leafScopeSpans.sort((a, b) => (a.endOffset - a.startOffset) - (b.endOffset - b.startOffset));
+  // Sort spans by startOffset ascending, then span length descending (outermost first),
+  // enabling an O(T + S) sweep-line active stack during forward token scans.
+  leafScopeSpans.sort((a, b) => {
+    if (a.startOffset !== b.startOffset) return a.startOffset - b.startOffset;
+    return (b.endOffset - b.startOffset) - (a.endOffset - a.startOffset);
+  });
 
-  function findInnermostScope(offset) {
-    for (const span of leafScopeSpans) {
-      if (offset >= span.startOffset && offset <= span.endOffset) {
-        return span.scopeId;
+  function createScopeCursor() {
+    let spanIdx = 0;
+    const activeStack = [];
+    return function findInnermostScope(offset) {
+      while (activeStack.length > 0 && activeStack[activeStack.length - 1].endOffset < offset) {
+        activeStack.pop();
       }
-    }
-    return null;
+      while (spanIdx < leafScopeSpans.length && leafScopeSpans[spanIdx].startOffset <= offset) {
+        const span = leafScopeSpans[spanIdx++];
+        if (span.endOffset >= offset) {
+          activeStack.push(span);
+        }
+      }
+      return activeStack.length > 0 ? activeStack[activeStack.length - 1].scopeId : null;
+    };
   }
 
   function isInsideUnsupported(offset) {
+    if (unsupportedMarkers.length === 0) return false;
     for (const u of unsupportedMarkers) {
       if (u.range && u.range.start && u.range.end && offset >= u.range.start.offset && offset <= u.range.end.offset) {
         return true;
@@ -495,11 +508,12 @@ function resolveSemantics(ast, tokens) {
   }
 
   // Collect pattern-bound variable names inside `case ...:` or `match` arms so we don't emit false positives.
+  const findScopeForPattern = createScopeCursor();
   const patternBoundNamesByScope = new Map();
   for (let i = 0; i < tokens.length - 1; i += 1) {
     const tok = tokens[i];
     if (tok.value === 'case' || tok.value === 'match') {
-      const scopeId = findInnermostScope(tok.start);
+      const scopeId = findScopeForPattern(tok.start);
       if (!scopeId) continue;
       if (!patternBoundNamesByScope.has(scopeId)) {
         patternBoundNamesByScope.set(scopeId, new Set());
@@ -515,6 +529,8 @@ function resolveSemantics(ast, tokens) {
       }
     }
   }
+
+  const findInnermostScope = createScopeCursor();
 
   for (let i = 0; i < tokens.length; i += 1) {
     const tok = tokens[i];
