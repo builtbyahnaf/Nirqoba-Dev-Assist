@@ -3,6 +3,7 @@
 const { performance } = require('node:perf_hooks');
 const { tokenize, parse } = require('../src/language');
 const { analyzeSemantics } = require('../src/semantic');
+const { analyzeMemory } = require('../src/memory');
 const { diagnoseSource } = require('../src/diagnostics');
 
 function buildSampleSource(blockCount) {
@@ -51,12 +52,14 @@ function runBenchmarkCase(label, blockCount, iterations = 15) {
   // Warmup
   const warmLex = tokenize(source);
   const warmAst = parse(warmLex.tokens, warmLex.diagnostics);
-  analyzeSemantics({ ast: warmAst, tokens: warmLex.tokens });
+  const warmSem = analyzeSemantics({ ast: warmAst, tokens: warmLex.tokens });
+  analyzeMemory(source, { ast: warmAst, tokens: warmLex.tokens, semantic: warmSem });
   diagnoseSource(source);
 
   const lexTimes = [];
   const parseTimes = [];
   const semanticTimes = [];
+  const memTimes = [];
   const diagTimes = [];
   let tokenCount = 0;
   let nodeCount = 0;
@@ -76,13 +79,16 @@ function runBenchmarkCase(label, blockCount, iterations = 15) {
     const t2 = performance.now();
     const semRes = analyzeSemantics({ ast, tokens: lexRes.tokens });
     const t3 = performance.now();
-    const diagRes = diagnoseSource(source);
+    analyzeMemory(source, { ast, tokens: lexRes.tokens, semantic: semRes });
     const t4 = performance.now();
+    const diagRes = diagnoseSource(source);
+    const t5 = performance.now();
 
     lexTimes.push(t1 - t0);
     parseTimes.push(t2 - t1);
     semanticTimes.push(t3 - t2);
-    diagTimes.push(t4 - t3);
+    memTimes.push(t4 - t3);
+    diagTimes.push(t5 - t4);
     tokenCount = ast.stats.tokenCount;
     nodeCount = ast.stats.nodeCount;
     symbolCount = semRes.stats.symbolCount;
@@ -94,6 +100,7 @@ function runBenchmarkCase(label, blockCount, iterations = 15) {
   const lexMedian = median(lexTimes);
   const parseMedian = median(parseTimes);
   const semMedian = median(semanticTimes);
+  const memMedian = median(memTimes);
   const diagTotalMedian = median(diagTimes);
 
   return {
@@ -107,6 +114,7 @@ function runBenchmarkCase(label, blockCount, iterations = 15) {
     lexMedianMs: Number(lexMedian.toFixed(3)),
     parseMedianMs: Number(parseMedian.toFixed(3)),
     semMedianMs: Number(semMedian.toFixed(3)),
+    memMedianMs: Number(memMedian.toFixed(3)),
     diagTotalMedianMs: Number(diagTotalMedian.toFixed(3)),
     heapDeltaKB: Number(((heapAfter - heapBefore) / 1024).toFixed(1))
   };

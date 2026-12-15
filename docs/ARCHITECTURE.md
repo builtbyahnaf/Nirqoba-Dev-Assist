@@ -43,7 +43,14 @@ src/
 │   ├── scope.js            # Hierarchical ScopeTree (module, class/struct/impl, function, block)
 │   ├── typeInfo.js         # Structured TypeInfo parser preserving HMMM/CDMM ownership
 │   ├── typeResolver.js     # Type alias, generic, and user-defined type resolution
-│   └── resolver.js         # Hoisted declaration & lexical reference resolution
+│   └── resolver.js         # Hoisted declaration & O(T+S) sweep-line reference resolution
+├── memory/
+│   ├── index.js            # Public HMMM/CDMM analysis entry point (analyzeMemory)
+│   ├── analyzer.js         # Orchestrates ownership, nullability, borrowing, allocation
+│   ├── ownership.js        # Ownership-bearing symbol summary from TypeInfo
+│   ├── nullability.js      # @Nullable / nullptr verification rules
+│   ├── borrowing.js        # Conservative straight-line borrow reuse hints
+│   └── allocation.js       # memory.allocate/deallocate pairing & gc.collect hints
 └── diagnostics/
     ├── index.js            # Pure-JS diagnostics, fix, and hover pipeline
     ├── severity.js         # Internal severity levels (error, warning, information, hint)
