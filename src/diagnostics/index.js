@@ -2,6 +2,7 @@
 
 const { analyzeSource } = require('../language');
 const { analyzeSemantics } = require('../semantic');
+const { analyzeMemory } = require('../memory');
 const { Severity } = require('./severity');
 const { RULE_REGISTRY, getRuleMetadata } = require('./ruleRegistry');
 const { deduplicateAndSortDiagnostics } = require('./diagnostic');
@@ -44,10 +45,16 @@ function diagnoseSource(source, config = {}) {
   const semantic = config && config.enableSemantic === false
     ? null
     : analyzeSemantics(analysis);
+  const memory = (config && config.enableMemory === false) || !semantic
+    ? null
+    : analyzeMemory(source, { ast: analysis.ast, tokens: analysis.tokens, semantic });
 
   const rawAndEnriched = enrichLanguageDiagnostics(analysis.diagnostics, source, ruleConfig);
   const semanticDiags = semantic
     ? enrichLanguageDiagnostics(semantic.diagnostics, source, ruleConfig)
+    : [];
+  const memoryDiags = memory
+    ? enrichLanguageDiagnostics(memory.findings, source, ruleConfig)
     : [];
   const aliasDiags = evaluateDeprecatedAliases({ tokens: analysis.tokens, source, ruleConfig });
   const registerDiags = evaluateRegisterMisuse({ tokens: analysis.tokens, source, ruleConfig });
@@ -56,6 +63,7 @@ function diagnoseSource(source, config = {}) {
   const diagnostics = deduplicateAndSortDiagnostics([
     ...rawAndEnriched,
     ...semanticDiags,
+    ...memoryDiags,
     ...aliasDiags,
     ...registerDiags,
     ...emptyDiags
@@ -65,11 +73,13 @@ function diagnoseSource(source, config = {}) {
     diagnostics,
     ast: analysis.ast,
     semantic,
+    memory,
     stats: {
       tokenCount: analysis.stats.tokenCount,
       nodeCount: analysis.stats.nodeCount,
       symbolCount: semantic ? semantic.stats.symbolCount : 0,
       scopeCount: semantic ? semantic.stats.scopeCount : 0,
+      memoryFindingCount: memory ? memory.stats.findingCount : 0,
       diagnosticCount: diagnostics.length
     }
   };

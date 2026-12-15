@@ -254,6 +254,63 @@ const RULE_REGISTRY = Object.freeze({
     rationale: 'Nirqoba entry point `main` accepts no parameters (NRQ3004); CLI arguments are read via `env.args()`.',
     example: 'import env;\nint function main() {\n    var list.List<string_owned> argv = env.args();\n    return 0;\n}',
     suggestion: 'Remove parameters from `main` and use `import env; env.args()`.'
+  },
+
+  // --- HMMM / CDMM Memory Model rules ---
+  NDA_MEM_NULLPTR_WITHOUT_NULLABLE: {
+    code: 'NDA_MEM_NULLPTR_WITHOUT_NULLABLE',
+    defaultSeverity: Severity.ERROR,
+    category: 'memory',
+    nirqobaVersion: '0.996-prerelease',
+    title: 'Null-initialized pointer missing `@Nullable`',
+    description: 'Local pointer bindings initialized to `nullptr` require the `@Nullable` attribute.',
+    rationale: 'Nirqoba non-nullable pointers forbid unannotated `nullptr` initialization (CODING_AGENTS.md Rule 8).',
+    example: '@Nullable var ptr void raw = nullptr;',
+    suggestion: 'Add `@Nullable` before the variable declaration.'
+  },
+  NDA_MEM_NULLABLE_ON_NON_POINTER: {
+    code: 'NDA_MEM_NULLABLE_ON_NON_POINTER',
+    defaultSeverity: Severity.WARNING,
+    category: 'memory',
+    nirqobaVersion: '0.996-prerelease',
+    title: '`@Nullable` on non-pointer type',
+    description: '`@Nullable` is applied to a primitive/non-pointer declaration.',
+    rationale: 'Only pointer types (`ptr T`) can hold `nullptr` in Nirqoba.',
+    example: 'var int count = 0;',
+    suggestion: 'Remove `@Nullable` from non-pointer declarations.'
+  },
+  NDA_MEM_REPEATED_BORROW: {
+    code: 'NDA_MEM_REPEATED_BORROW',
+    defaultSeverity: Severity.INFORMATION,
+    category: 'memory',
+    nirqobaVersion: '0.996-prerelease',
+    title: 'Repeated borrow in straight-line block',
+    description: 'Multiple `&` borrows of the same binding occur in the same straight-line block.',
+    rationale: 'Reusing a `borrow ptr` local across consecutive calls avoids repeated borrow creation when ownership does not change.',
+    example: 'var borrow ptr list.List<uint8> view = &buf;\nlist.list_len<uint8>(view);',
+    suggestion: 'Consider binding a reusable `borrow ptr` local if the owner is not mutated between calls.'
+  },
+  NDA_MEM_UNPAIRED_ALLOCATION: {
+    code: 'NDA_MEM_UNPAIRED_ALLOCATION',
+    defaultSeverity: Severity.WARNING,
+    category: 'memory',
+    nirqobaVersion: '0.996-prerelease',
+    title: 'Unpaired `memory.allocate` call',
+    description: 'Manual `memory.allocate` binding has no matching `memory.deallocate` or `return` in the enclosing function.',
+    rationale: 'Manual `memory.allocate<T>` storage is not automatically freed by CDMM and should be paired with `defer memory.deallocate(...)` or returned.',
+    example: 'var buf = memory.allocate<byte>(64);\ndefer memory.deallocate(buf);',
+    suggestion: 'Add `defer memory.deallocate(<var>);` or prefer `memory.owned_array<T>` for automatic CDMM cleanup.'
+  },
+  NDA_MEM_EXPLICIT_GC_HINT: {
+    code: 'NDA_MEM_EXPLICIT_GC_HINT',
+    defaultSeverity: Severity.INFORMATION,
+    category: 'memory',
+    nirqobaVersion: '0.996-prerelease',
+    title: 'Explicit `gc.collect()` invocation',
+    description: 'Explicitly triggers a full generational incremental GC cycle.',
+    rationale: 'Nirqoba GC is strictly opt-in; functions without managed allocations emit zero GC overhead.',
+    example: 'var arr = memory.owned_array<int>(64);',
+    suggestion: 'Prefer deterministic `owned` / `memory.owned_array<T>` or arenas unless managed GC is specifically needed.'
   }
 });
 

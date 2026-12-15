@@ -151,6 +151,23 @@ function getFixesForDiagnostic(diagnostic, source) {
     ];
   }
 
+  if (diagnostic.code === 'NDA_MEM_NULLPTR_WITHOUT_NULLABLE') {
+    if (!/^(?:register\s+)?(?:let|var)\b/.test(slice)) {
+      return [];
+    }
+    const insertPos = diagnostic.range.start;
+    return [
+      {
+        title: "Add '@Nullable' attribute",
+        kind: 'quickfix',
+        diagnosticCode: diagnostic.code,
+        isPreferred: true,
+        safe: true,
+        edits: [{ range: { start: insertPos, end: insertPos }, newText: '@Nullable ' }]
+      }
+    ];
+  }
+
   return [];
 }
 
