@@ -2,7 +2,13 @@
 
 const vscode = require('vscode');
 const { EXTENSION_NAME, LANGUAGE_ID, isNirqobaDocumentPath } = require('./core/extensionInfo');
-const { Severity, diagnoseSource } = require('./diagnostics');
+const {
+  Severity,
+  analyzeFile,
+  createWorkspaceAnalyzer,
+  findProjectRoot
+} = require('./core/analysisCore');
+const { normalizePath } = require('./workspace/moduleResolver');
 
 function mapSeverity(severity) {
   switch (severity) {
@@ -52,6 +58,21 @@ function registerDiagnosticProvider(context, options = {}) {
   const collection = vscode.languages.createDiagnosticCollection('nirqoba-dev-assist');
   const pendingTimers = new Map();
   const analyzedVersions = new Map();
+  const workspaceAnalyzers = new Map(); // normalized projectRoot -> WorkspaceAnalyzer
+
+  function getOrCreateWorkspaceAnalyzer(fileName) {
+    if (!fileName || typeof fileName !== 'string') return null;
+    const { projectRoot } = findProjectRoot(fileName);
+    if (!projectRoot) return null;
+
+    const rootKey = normalizePath(projectRoot);
+    if (!workspaceAnalyzers.has(rootKey)) {
+      const ws = createWorkspaceAnalyzer({ projectRoot });
+      ws.indexWorkspace(projectRoot);
+      workspaceAnalyzers.set(rootKey, ws);
+    }
+    return workspaceAnalyzers.get(rootKey);
+  }
 
   function refreshDocument(document, force = false) {
     if (!isNirqobaDocument(document)) {
@@ -65,8 +86,29 @@ function registerDiagnosticProvider(context, options = {}) {
     }
 
     try {
-      const result = diagnoseSource(document.getText());
-      const vsDiagnostics = result.diagnostics.map(toVscodeDiagnostic);
+      const ws = getOrCreateWorkspaceAnalyzer(document.fileName);
+      let diagnostics;
+
+      if (ws) {
+        const update = ws.updateFile(document.fileName, document.getText(), version);
+        diagnostics = ws.getFileDiagnostics(document.fileName);
+
+        // Refresh open dependent documents in VS Code when exports/imports change.
+        if (update.updated && vscode.workspace && Array.isArray(vscode.workspace.textDocuments)) {
+          const affectedSet = new Set(update.affectedFiles);
+          for (const openDoc of vscode.workspace.textDocuments) {
+            if (!openDoc || openDoc === document || !isNirqobaDocument(openDoc)) continue;
+            if (affectedSet.has(normalizePath(openDoc.fileName))) {
+              collection.set(openDoc.uri, ws.getFileDiagnostics(openDoc.fileName).map(toVscodeDiagnostic));
+            }
+          }
+        }
+      } else {
+        const result = analyzeFile(document.getText(), { filePath: document.fileName });
+        diagnostics = result.diagnostics;
+      }
+
+      const vsDiagnostics = diagnostics.map(toVscodeDiagnostic);
       collection.set(document.uri, vsDiagnostics);
       analyzedVersions.set(key, version);
     } catch (err) {
@@ -136,6 +178,10 @@ function registerDiagnosticProvider(context, options = {}) {
     }
     pendingTimers.clear();
     analyzedVersions.clear();
+    for (const ws of workspaceAnalyzers.values()) {
+      ws.dispose();
+    }
+    workspaceAnalyzers.clear();
     openSub.dispose();
     changeSub.dispose();
     closeSub.dispose();

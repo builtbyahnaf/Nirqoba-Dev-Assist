@@ -412,6 +412,81 @@ const RULE_REGISTRY = Object.freeze({
     rationale: 'Only `@repr(C)` structs may cross a C FFI boundary by value (SYNTAX_GUIDELINES.md §18.2).',
     example: '@repr(C)\nstruct Rect { public int32 w; public int32 h; }\nextern "C" void function draw_rect(Rect r);',
     suggestion: 'Annotate the struct with `@repr(C)` or pass it via `ptr`.'
+  },
+
+  // --- Workspace & Module rules ---
+  NDA_WS_INVALID_MANIFEST: {
+    code: 'NDA_WS_INVALID_MANIFEST',
+    defaultSeverity: Severity.ERROR,
+    category: 'workspace',
+    nirqobaVersion: '0.996-prerelease',
+    title: 'Invalid `Nirqoba.toml` manifest',
+    description: 'Syntax error in `Nirqoba.toml` project manifest.',
+    rationale: 'Malformed `Nirqoba.toml` files are rejected by the compiler with NRQ5011.',
+    example: '[package]\nname = "my_app"\nversion = "0.1.0"',
+    suggestion: 'Fix the TOML syntax in `Nirqoba.toml`.'
+  },
+  NDA_WS_MISSING_ENTRY_POINT: {
+    code: 'NDA_WS_MISSING_ENTRY_POINT',
+    defaultSeverity: Severity.ERROR,
+    category: 'workspace',
+    nirqobaVersion: '0.996-prerelease',
+    title: 'Missing `[bin].path` entry point',
+    description: 'The entry-point file configured in `Nirqoba.toml` `[bin].path` does not exist.',
+    rationale: 'Missing binary entry points fail project builds with NRQ5012.',
+    example: '[bin]\nname = "my_app"\npath = "src/main.nrqba"',
+    suggestion: 'Create the configured entry-point `.nrqba` file or update `[bin].path`.'
+  },
+  NDA_WS_DUPLICATE_MODULE: {
+    code: 'NDA_WS_DUPLICATE_MODULE',
+    defaultSeverity: Severity.ERROR,
+    category: 'workspace',
+    nirqobaVersion: '0.996-prerelease',
+    title: 'Duplicate module identity',
+    description: 'Multiple files in the workspace declare or resolve to the same module name.',
+    rationale: 'Duplicate module names in a project fail compilation with NRQ3031.',
+    suggestion: 'Give each module a unique `module <name>;` declaration or filename.'
+  },
+  NDA_WS_MISSING_MODULE: {
+    code: 'NDA_WS_MISSING_MODULE',
+    defaultSeverity: Severity.ERROR,
+    category: 'workspace',
+    nirqobaVersion: '0.996-prerelease',
+    title: 'Imported module not found',
+    description: 'Imported module or relative path was not found in the project, dependencies, or standard library.',
+    rationale: 'Unresolved module imports fail compilation with NRQ3028.',
+    suggestion: 'Check the module name/path or add the dependency in `Nirqoba.toml`.'
+  },
+  NDA_WS_CYCLIC_IMPORT: {
+    code: 'NDA_WS_CYCLIC_IMPORT',
+    defaultSeverity: Severity.ERROR,
+    category: 'workspace',
+    nirqobaVersion: '0.996-prerelease',
+    title: 'Cyclic module import',
+    description: 'Modules form a circular `import` dependency chain.',
+    rationale: 'Cyclic module dependencies are rejected by the Nirqoba compiler (NRQ3029).',
+    suggestion: 'Extract shared types or functions into a separate module to break the cycle.'
+  },
+  NDA_WS_PRIVATE_ACCESS: {
+    code: 'NDA_WS_PRIVATE_ACCESS',
+    defaultSeverity: Severity.ERROR,
+    category: 'workspace',
+    nirqobaVersion: '0.996-prerelease',
+    title: 'Private module member access',
+    description: 'Attempted to access a `private` declaration from another module.',
+    rationale: 'Cross-module access to `private` symbols fails compilation with NRQ3030.',
+    example: 'public int function area(int w, int h) { return w * h; }',
+    suggestion: 'Mark the target declaration `public` if cross-module access is intended.'
+  },
+  NDA_WS_UNRESOLVED_IMPORT_MEMBER: {
+    code: 'NDA_WS_UNRESOLVED_IMPORT_MEMBER',
+    defaultSeverity: Severity.ERROR,
+    category: 'workspace',
+    nirqobaVersion: '0.996-prerelease',
+    title: 'Member not exported by imported module',
+    description: 'Qualified member does not exist among the imported module\'s top-level declarations.',
+    rationale: 'Referencing a non-existent module member fails compilation with NRQ3011.',
+    suggestion: 'Check the member spelling in the target module.'
   }
 });
 
