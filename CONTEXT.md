@@ -25,11 +25,10 @@ The architecture is designed to accommodate future milestones without structural
 - Quick fixes, code actions, and hover explanations in the VS Code adapter layer.
 - Shared pure-JS analysis core (`src/core/`) consumable by both NDA and the future NCA CLI.
 
-## Current Scope (Milestone 6)
+## Current Scope (Milestone 7)
 
-- Pure-JS language processing (`src/language/`), semantic analysis (`src/semantic/`), HMMM/CDMM memory analysis (`src/memory/`), and diagnostics/fixes/hover (`src/diagnostics/`), completely independent of VS Code.
-- Supports `@Nullable` / `nullptr` checks, straight-line borrow reuse hints, `memory.allocate`/`memory.deallocate` pairing checks, and `gc.collect()` hints without claiming full CFG borrow-checking or CDMM replacement.
-- Full CFG lifetime/move checking and FFI/ABI intelligence are deferred to subsequent milestones.
+- Pure-JS language processing (`src/language/`), semantic analysis (`src/semantic/`), HMMM/CDMM memory analysis (`src/memory/`), FFI/ABI analysis (`src/ffi/`), and diagnostics/fixes/hover (`src/diagnostics/`), completely independent of VS Code.
+- Validates `extern` calling conventions, variadic restrictions, `@repr(C)` compatibility, and opaque `ptr void` handles at source level without claiming full target ABI layout calculation.
 
 ## Repository Conventions
 

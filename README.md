@@ -8,13 +8,14 @@ Offline developer assistant for the **Nirqoba** programming language (`.nrqba`) 
 
 Nirqoba Dev Assist (NDA) is a lightweight, fully offline VS Code extension designed to grow into a modular language-analysis assistant (syntax diagnostics, convention checks, HMMM/CDMM-aware analysis, performance recommendations, quick fixes, and hover explanations) while sharing a reusable analysis core with the future Nirqoba Code Assistant (NCA) CLI.
 
-Currently at **Milestone 6 (HMMM/CDMM-Aware Static Analysis)**:
+Currently at **Milestone 7 (FFI & ABI Intelligence)**:
 
 - Registers the `nirqoba` language ID and `.nrqba` file extension.
 - Activates cleanly when opening a `.nrqba` file or invoking `Nirqoba Dev Assist: Check Extension Status`.
-- Provides a zero-dependency Nirqoba `0.996-prerelease` tokenizer, structural parser, semantic analyzer (`src/semantic/`), HMMM/CDMM memory analyzer (`src/memory/`), and pure-JS diagnostics, fix, and hover engine (`src/language/`, `src/diagnostics/`).
-- Checks nullability (`@Nullable` on `nullptr` pointer initializers), straight-line borrow reuse hints, manual `memory.allocate`/`memory.deallocate` pairing, and `gc.collect()` hints, clearly separating compiler-grounded rules from informational hints.
-- Offers safe, deterministic Quick Fixes (`CodeActionKind.QuickFix` and `SourceFixAll`, including adding `@Nullable`) and Markdown hover explanations backed by the authoritative rule registry.
+- Provides a zero-dependency Nirqoba `0.996-prerelease` tokenizer, structural parser, semantic analyzer (`src/semantic/`), HMMM/CDMM memory analyzer (`src/memory/`), FFI/ABI analyzer (`src/ffi/`), and pure-JS diagnostics, fix, and hover engine (`src/language/`, `src/diagnostics/`).
+- Validates `extern` calling conventions, variadic `__stdcall`/`__fastcall`/`__vectorcall` restrictions, `@repr(C)` struct compatibility, by-value `extern` struct usage, and opaque `ptr void` handle aliases without guessing target platforms.
+- Checks nullability (`@Nullable` on `nullptr` pointer initializers), straight-line borrow reuse hints, manual `memory.allocate`/`memory.deallocate` pairing, and `gc.collect()` hints.
+- Offers safe, deterministic Quick Fixes (`CodeActionKind.QuickFix` and `SourceFixAll`) and Markdown hover explanations backed by the authoritative rule registry.
 - Deactivates cleanly with proper VS Code disposable management.
 
 ## Fully Offline

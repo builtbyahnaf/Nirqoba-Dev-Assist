@@ -51,6 +51,12 @@ src/
 │   ├── nullability.js      # @Nullable / nullptr verification rules
 │   ├── borrowing.js        # Conservative straight-line borrow reuse hints
 │   └── allocation.js       # memory.allocate/deallocate pairing & gc.collect hints
+├── ffi/
+│   ├── index.js            # Public FFI & ABI entry point (analyzeFfi)
+│   ├── analyzer.js         # Orchestrates calling conventions, repr(C), and handles
+│   ├── callingConventions.js # extern ABI strings, variadic restrictions, target checks
+│   ├── reprC.js            # @repr(C) struct compatibility & extern by-value checks
+│   └── handles.js          # Opaque `ptr void` handle alias identification
 └── diagnostics/
     ├── index.js            # Pure-JS diagnostics, fix, and hover pipeline
     ├── severity.js         # Internal severity levels (error, warning, information, hint)
