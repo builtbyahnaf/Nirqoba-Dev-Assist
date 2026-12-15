@@ -25,6 +25,11 @@
     "onCommand:nirqobaDevAssist.status"
   ],
   "main": "./src/extension.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./src/extension.js": "./src/extension.js",
+    "./package.json": "./package.json"
+  },
   "contributes": {
     "languages": [
       {
