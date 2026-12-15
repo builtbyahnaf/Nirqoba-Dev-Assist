@@ -3,7 +3,10 @@
 const { TokenType } = require('./tokens');
 
 const VISIBILITY_MODIFIERS = new Set(['public', 'private', 'protected']);
-const CALLING_CONVENTIONS = new Set(['__stdcall', '__cdecl', '__system']);
+const CALLING_CONVENTIONS = new Set([
+  '__stdcall', '__cdecl', '__system',
+  '__fastcall', '__win64', '__sysv64', '__vectorcall'
+]);
 const OWNERSHIP_QUALIFIERS = new Set(['owned', 'shared', 'managed', 'manual', 'file']);
 const PARAM_QUALIFIERS = new Set(['borrow', 'mut', 'owned', 'shared', 'managed', 'manual']);
 
@@ -801,17 +804,17 @@ function parse(tokens, lexDiagnostics = []) {
     if (current().type === TokenType.STRING) {
       abi = advance().value.slice(1, -1);
     }
-    let callConv = null;
-    if (CALLING_CONVENTIONS.has(current().value)) {
-      callConv = advance().value;
+    const callConvs = [];
+    while (CALLING_CONVENTIONS.has(current().value)) {
+      callConvs.push(advance().value);
     }
     const returnType = parseType();
-    if (!callConv && CALLING_CONVENTIONS.has(current().value)) {
-      callConv = advance().value;
+    while (CALLING_CONVENTIONS.has(current().value)) {
+      callConvs.push(advance().value);
     }
     expect('function', 'NDA_PARSE_EXPECTED_FUNCTION', "Expected 'function' in extern declaration.");
-    if (!callConv && CALLING_CONVENTIONS.has(current().value)) {
-      callConv = advance().value;
+    while (CALLING_CONVENTIONS.has(current().value)) {
+      callConvs.push(advance().value);
     }
     const nameTok = expectIdentifier('extern function name');
     const params = current().value === '(' ? parseParamList() : [];
@@ -821,7 +824,8 @@ function parse(tokens, lexDiagnostics = []) {
       {
         visibility,
         abi,
-        callConv,
+        callConv: callConvs[0] || null,
+        callConvs,
         returnType: returnType ? returnType.text : null,
         name: nameTok ? nameTok.value : null,
         params
