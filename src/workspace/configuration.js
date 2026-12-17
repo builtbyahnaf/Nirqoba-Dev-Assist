@@ -67,7 +67,7 @@ function parseValue(raw, lineIndex, diagnostics) {
         code: 'NDA_WS_INVALID_MANIFEST',
         severity: 'error',
         message: 'Unclosed array literal in Nirqoba.toml.',
-        range: { start: { line: lineIndex, column: 0, offset: 0 }, end: { line: { line: lineIndex }, column: trimmed.length, offset: 0 } }
+        range: { start: { line: lineIndex, column: 0, offset: 0 }, end: { line: lineIndex, column: trimmed.length, offset: 0 } }
       });
       return [];
     }
