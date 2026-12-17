@@ -779,7 +779,7 @@ function parse(tokens, lexDiagnostics = []) {
     if (current().type === TokenType.STRING) {
       target = advance().value.slice(1, -1);
       isPath = true;
-    } else if (current().type === TokenType.IDENTIFIER) {
+    } else if (current().type === TokenType.IDENTIFIER || current().type === TokenType.KEYWORD) {
       target = advance().value;
     } else {
       addDiagnostic('NDA_PARSE_EXPECTED_IMPORT', "Expected module name or quoted path after 'import'.", current());
