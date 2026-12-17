@@ -15,7 +15,7 @@ const UnresolvedCategory = Object.freeze({
 
 const BUILTIN_IDENTIFIERS = new Set([
   'print', 'input', 'sizeof', 'nullptr', 'true', 'false', 'self',
-  'math', 'time', 'system', 'file', 'memory', 'drop', 'gc',
+  'math', 'time', 'system', 'file', 'memory', 'drop', 'gc', 'text',
   'channel', 'task', 'env', 'list', 'hashmap', 'set', 'string', 'fs',
   'math3d', 'random', 'terminal', 'option', 'result',
   'user32', 'kernel32', 'gdi32', 'audio', 'graphics', 'win32',
