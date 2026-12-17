@@ -101,9 +101,19 @@ function analyzeAllocations(ast, tokens) {
         deallocatedOrReturned.add(fnTokens[i + 4].value);
       }
 
-      // Detect `return name;`
+      // Detect `return ... name ...;` (direct return or struct literal `return Canvas { pixels: block };`)
+      if (tok.value === 'return') {
+        for (let k = i + 1; k < fnTokens.length; k += 1) {
+          if (fnTokens[k].value === ';') break;
+          if (fnTokens[k].type === TokenType.IDENTIFIER) {
+            deallocatedOrReturned.add(fnTokens[k].value);
+          }
+        }
+      }
+
+      // Detect field/struct ownership transfer: `.field = name` or `field: name`
       if (
-        tok.value === 'return' &&
+        (tok.value === ':' || (tok.value === '=' && i >= 2 && fnTokens[i - 2].value === '.')) &&
         i + 1 < fnTokens.length &&
         fnTokens[i + 1].type === TokenType.IDENTIFIER
       ) {
