@@ -1,11 +1,15 @@
 'use strict';
 
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
 const { performance } = require('node:perf_hooks');
 const { tokenize, parse } = require('../src/language');
 const { analyzeSemantics } = require('../src/semantic');
 const { analyzeMemory } = require('../src/memory');
 const { analyzeFfi } = require('../src/ffi');
 const { diagnoseSource } = require('../src/diagnostics');
+const { analyzeFile, createWorkspaceAnalyzer } = require('../src');
 
 function buildSampleSource(blockCount) {
   const chunks = [
@@ -135,3 +139,48 @@ const results = [
 ];
 
 console.table(results);
+
+// Workspace multi-file & incremental benchmark
+const wsDir = fs.mkdtempSync(path.join(os.tmpdir(), 'nda-bench-ws-'));
+try {
+  fs.writeFileSync(path.join(wsDir, 'Nirqoba.toml'), '[package]\nname = "bench_ws"\n[bin]\nname = "bench_ws"\npath = "src/main.nrqba"\n');
+  fs.mkdirSync(path.join(wsDir, 'src'), { recursive: true });
+  const moduleCount = 12;
+  const imports = [];
+  for (let m = 0; m < moduleCount; m += 1) {
+    imports.push(`import mod_${m};`);
+    fs.writeFileSync(
+      path.join(wsDir, 'src', `mod_${m}.nrqba`),
+      `module mod_${m};\npublic int function fn_${m}(int x) { return x + ${m}; }\n`
+    );
+  }
+  fs.writeFileSync(
+    path.join(wsDir, 'src', 'main.nrqba'),
+    `${imports.join('\n')}\nint function main() { return mod_0.fn_0(1); }\n`
+  );
+
+  const ws = createWorkspaceAnalyzer({ projectRoot: wsDir });
+  const t0 = performance.now();
+  const summary = ws.indexWorkspace(wsDir);
+  const t1 = performance.now();
+  ws.updateFile(
+    path.join(wsDir, 'src', 'mod_0.nrqba'),
+    'module mod_0;\npublic int function fn_0(int x) { return x + 42; }\n',
+    2
+  );
+  const t2 = performance.now();
+  analyzeFile(fs.readFileSync(path.join(wsDir, 'src', 'main.nrqba'), 'utf8'));
+  const t3 = performance.now();
+  ws.dispose();
+
+  console.table([{
+    label: 'workspace',
+    files: summary.fileCount,
+    modules: summary.moduleCount,
+    indexMs: Number((t1 - t0).toFixed(3)),
+    incrementalUpdateMs: Number((t2 - t1).toFixed(3)),
+    analyzeFileMs: Number((t3 - t2).toFixed(3))
+  }]);
+} finally {
+  fs.rmSync(wsDir, { recursive: true, force: true });
+}

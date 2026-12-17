@@ -26,12 +26,14 @@ Investigation of the workspace ecosystem revealed an existing sibling extension,
 
 ```text
 src/
+├── index.js                # Public CommonJS entry point (Shared Nirqoba Analysis Core)
 ├── extension.js            # VS Code lifecycle (activate / deactivate) and provider wiring
 ├── diagnosticProvider.js   # VS Code DiagnosticCollection & debounced document listeners
 ├── codeActionProvider.js   # VS Code CodeActionProvider (QuickFix & SourceFixAll)
 ├── hoverProvider.js        # VS Code HoverProvider for NDA diagnostic explanations
 ├── core/
-│   └── extensionInfo.js    # Pure-JS metadata & status formatting (zero vscode imports)
+│   ├── extensionInfo.js    # Pure-JS metadata & status formatting (zero vscode imports)
+│   └── analysisCore.js     # Unified versioned analysis API (analyzeFile, schemaVersion=1)
 ├── language/
 │   ├── index.js            # Public language API (tokenize, parse, analyzeSource)
 │   ├── tokens.js           # Nirqoba 0.996-prerelease token & keyword tables
@@ -57,6 +59,13 @@ src/
 │   ├── callingConventions.js # extern ABI strings, variadic restrictions, target checks
 │   ├── reprC.js            # @repr(C) struct compatibility & extern by-value checks
 │   └── handles.js          # Opaque `ptr void` handle alias identification
+├── workspace/
+│   ├── index.js            # Public workspace API (createWorkspaceAnalyzer, analyzeWorkspace)
+│   ├── configuration.js    # Dependency-free Nirqoba.toml manifest parser
+│   ├── discovery.js        # Project root & .nrqba file discovery
+│   ├── moduleResolver.js   # Module identity, import search order, & cycle detection
+│   ├── crossFileResolver.js # Cross-file export & private visibility (NRQ3030) checks
+│   └── workspaceAnalyzer.js # Incremental multi-file analyzer & reverse-dependent cache
 └── diagnostics/
     ├── index.js            # Pure-JS diagnostics, fix, and hover pipeline
     ├── severity.js         # Internal severity levels (error, warning, information, hint)

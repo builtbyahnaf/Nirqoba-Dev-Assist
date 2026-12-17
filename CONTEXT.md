@@ -25,10 +25,11 @@ The architecture is designed to accommodate future milestones without structural
 - Quick fixes, code actions, and hover explanations in the VS Code adapter layer.
 - Shared pure-JS analysis core (`src/core/`) consumable by both NDA and the future NCA CLI.
 
-## Current Scope (Milestone 7)
+## Current Scope (Milestone 8)
 
-- Pure-JS language processing (`src/language/`), semantic analysis (`src/semantic/`), HMMM/CDMM memory analysis (`src/memory/`), FFI/ABI analysis (`src/ffi/`), and diagnostics/fixes/hover (`src/diagnostics/`), completely independent of VS Code.
-- Validates `extern` calling conventions, variadic restrictions, `@repr(C)` compatibility, and opaque `ptr void` handles at source level without claiming full target ABI layout calculation.
+- **Shared Nirqoba Analysis Core (`src/index.js`):** Versioned (`schemaVersion: 1`), pure-JS CommonJS API (`analyzeFile`, `diagnoseSource`, `analyzeSemantics`, `analyzeMemory`, `analyzeFfi`, `createWorkspaceAnalyzer`, `analyzeWorkspace`) ready for future NCA CLI consumption.
+- **Workspace Intelligence (`src/workspace/`):** Dependency-free `Nirqoba.toml` parsing, project-root discovery, module indexing, cycle/missing/duplicate detection, cross-file `private` visibility checks, and incremental dependent invalidation.
+- **Standalone & Workspace Support:** VS Code provider seamlessly supports both standalone `.nrqba` files and `Nirqoba.toml` multi-file projects.
 
 ## Repository Conventions
 
