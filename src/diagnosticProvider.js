@@ -4,10 +4,12 @@ const vscode = require('vscode');
 const { EXTENSION_NAME, LANGUAGE_ID, isNirqobaDocumentPath } = require('./core/extensionInfo');
 const {
   Severity,
-  analyzeFile,
+  analyzeFile
+} = require('./core/analysisCore');
+const {
   createWorkspaceAnalyzer,
   findProjectRoot
-} = require('./core/analysisCore');
+} = require('./workspace');
 const { normalizePath } = require('./workspace/moduleResolver');
 
 function mapSeverity(severity) {

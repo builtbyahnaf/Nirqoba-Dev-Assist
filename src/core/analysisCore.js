@@ -12,12 +12,6 @@ const { formatHoverForDiagnostic, getHoversAtPosition } = require('../diagnostic
 const { analyzeSemantics } = require('../semantic');
 const { analyzeMemory } = require('../memory');
 const { analyzeFfi } = require('../ffi');
-const {
-  createWorkspaceAnalyzer,
-  analyzeWorkspace,
-  findProjectRoot,
-  parseNirqobaToml
-} = require('../workspace');
 
 const SCHEMA_VERSION = 1;
 const LANGUAGE_VERSION = '0.996-prerelease';
@@ -160,9 +154,5 @@ module.exports = {
   applyEdits,
   validateEdits,
   formatHoverForDiagnostic,
-  getHoversAtPosition,
-  createWorkspaceAnalyzer,
-  analyzeWorkspace,
-  findProjectRoot,
-  parseNirqobaToml
+  getHoversAtPosition
 };

@@ -7,7 +7,9 @@
  */
 
 const analysisCore = require('./core/analysisCore');
+const workspace = require('./workspace');
 
 module.exports = {
-  ...analysisCore
+  ...analysisCore,
+  ...workspace
 };
